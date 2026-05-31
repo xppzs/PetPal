@@ -16,6 +16,7 @@ Thumbs.db
 venv/
 .pytest_cache/
 .claude/
+.superpowers/
 .codex-auto-replies.md
 CODEX_TASK.md
 backend/=*
