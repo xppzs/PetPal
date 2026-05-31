@@ -174,6 +174,24 @@ desktop-agent/
 
 MIT License
 
+## Persistent Pet Growth
+
+PetPal keeps a local SQLite growth profile for each line dog. Growth is visible
+only from the on-demand Settings panel, so the desktop remains uncluttered.
+
+| Interaction | XP |
+| --- | ---: |
+| Pet click | 1 |
+| Chat message | 3 |
+| Feed | 5 |
+| Play | 6 |
+
+The current profile is available from:
+
+```text
+GET /api/agents/growth/{pet_id}
+```
+
 ## 致谢
 
 - 参考 [EverOS](https://github.com/evermind-ai/EverOS) 的记忆架构

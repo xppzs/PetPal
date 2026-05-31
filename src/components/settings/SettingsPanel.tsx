@@ -2,8 +2,9 @@ import React, { useState } from 'react'
 import { useSettingsStore } from '../../stores/settingsStore'
 import { PetManagement } from '../pet-mgmt/PetManagement'
 import { MemoryViewer } from './MemoryViewer'
+import { GrowthViewer } from './GrowthViewer'
 
-type SettingsTab = 'llm' | 'voice' | 'pets' | 'memory' | 'about'
+type SettingsTab = 'llm' | 'voice' | 'pets' | 'memory' | 'growth' | 'about'
 
 interface SettingsPanelProps {
   onClose: () => void
@@ -18,6 +19,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ onClose }) => {
     { id: 'voice', label: '语音', icon: '🔊' },
     { id: 'pets', label: '宠物', icon: '🐾' },
     { id: 'memory', label: '记忆', icon: '🧠' },
+    { id: 'growth', label: '成长', icon: '🌱' },
     { id: 'about', label: '关于', icon: 'ℹ️' },
   ]
 
@@ -55,6 +57,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ onClose }) => {
           {activeTab === 'voice' && <VoiceSettings settings={settings} />}
           {activeTab === 'pets' && <PetSettings settings={settings} />}
           {activeTab === 'memory' && <MemorySettings settings={settings} />}
+          {activeTab === 'growth' && <GrowthViewer />}
           {activeTab === 'about' && <AboutPanel />}
         </div>
       </div>

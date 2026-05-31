@@ -16,6 +16,7 @@ Tables:
 - foresight: Future predictions
 - conversations: Raw conversation logs
 - memory_audit_log: Track all memory modifications
+- pet_growth: Durable XP and interaction statistics
 """
 
 from __future__ import annotations
@@ -28,6 +29,8 @@ import logging
 from pathlib import Path
 from typing import Optional
 from datetime import datetime, timedelta
+
+from agents.growth import level_for_xp, reward_for_event
 
 logger = logging.getLogger("petpal.memory.sqlite")
 
@@ -157,6 +160,16 @@ class SQLiteStore:
             );
             CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON memory_audit_log(timestamp);
             CREATE INDEX IF NOT EXISTS idx_audit_pet_id ON memory_audit_log(pet_id);
+
+            -- Durable progression: one local profile per pet
+            CREATE TABLE IF NOT EXISTS pet_growth (
+                pet_id TEXT PRIMARY KEY,
+                xp INTEGER NOT NULL DEFAULT 0,
+                interaction_count INTEGER NOT NULL DEFAULT 0,
+                event_counts_json TEXT NOT NULL DEFAULT '{}',
+                created_at REAL NOT NULL,
+                last_interaction_at REAL
+            );
 
             -- FTS5 full-text search virtual tables (Phase 3)
             CREATE VIRTUAL TABLE IF NOT EXISTS episodes_fts USING fts5(
@@ -795,6 +808,61 @@ class SQLiteStore:
             stats[table] = cursor.fetchone()[0]
 
         return stats
+
+    # ==================== Pet Growth ====================
+
+    def get_pet_growth(self, pet_id: str) -> dict:
+        """Return one pet's durable progression profile."""
+        cursor = self.conn.execute(
+            "SELECT * FROM pet_growth WHERE pet_id = ?",
+            (pet_id,),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            return {
+                "petId": pet_id,
+                "xp": 0,
+                "level": 1,
+                "interactionCount": 0,
+                "eventCounts": {},
+                "createdAt": None,
+                "lastInteractionAt": None,
+            }
+
+        return {
+            "petId": row["pet_id"],
+            "xp": row["xp"],
+            "level": level_for_xp(row["xp"]),
+            "interactionCount": row["interaction_count"],
+            "eventCounts": json.loads(row["event_counts_json"]),
+            "createdAt": row["created_at"],
+            "lastInteractionAt": row["last_interaction_at"],
+        }
+
+    def reward_pet_growth(self, pet_id: str, event: str) -> dict:
+        """Persist one rewarded user interaction and return the updated profile."""
+        reward = reward_for_event(event)
+        profile = self.get_pet_growth(pet_id)
+        now = time.time()
+        event_counts = profile["eventCounts"]
+        event_counts[event] = event_counts.get(event, 0) + 1
+
+        self.conn.execute(
+            """INSERT OR REPLACE INTO pet_growth
+               (pet_id, xp, interaction_count, event_counts_json, created_at,
+                last_interaction_at)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (
+                pet_id,
+                profile["xp"] + reward,
+                profile["interactionCount"] + 1,
+                json.dumps(event_counts, ensure_ascii=False),
+                profile["createdAt"] or now,
+                now,
+            ),
+        )
+        self.conn.commit()
+        return self.get_pet_growth(pet_id)
 
     def _rebuild_fts_indexes(self):
         """Rebuild FTS5 indexes to ensure they contain existing data."""

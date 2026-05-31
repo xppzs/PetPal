@@ -59,7 +59,8 @@ speech bubbles while retaining the complete reply in the chat panel.
 
 Petdex keeps animation states organized as a reusable pet package, pyCatAI-pet
 explores active-window edge awareness, and Buddy persists companion progression.
-For the current milestone, PetPal adopts the lowest-risk part first: line-dog
-animations now live in a dedicated manifest and unique GIF assets preload once at
-startup. Window awareness and persistent progression remain good future additions
-after their privacy and product behavior are specified.
+PetPal first adopted a dedicated line-dog animation manifest with startup
+preloading. It now also has a local SQLite growth profile for each pet: chat,
+click, feed, and play interactions award XP while Settings exposes the resulting
+level and counters on demand. Window awareness remains a future addition until
+its privacy and product behavior are specified.

@@ -15,6 +15,7 @@ from fastapi.responses import Response, JSONResponse
 
 from config import settings
 from agents.orchestrator import Orchestrator
+from agents.growth import GROWTH_EVENT_XP
 from agents.pet_agent import PetAgent
 from agents.emotion_engine import EmotionEngine
 from agents.personality_engine import PersonalityEngine
@@ -240,6 +241,14 @@ async def get_agent_drives(pet_id: str):
     return orchestrator.agents[pet_id].drives.snapshot()
 
 
+@app.get("/api/agents/growth/{pet_id}")
+async def get_agent_growth(pet_id: str):
+    """Inspect one pet's durable local progression profile."""
+    if not orchestrator or pet_id not in orchestrator.agents:
+        raise HTTPException(status_code=404, detail="Pet not found")
+    return get_store().get_pet_growth(pet_id)
+
+
 @app.get("/api/relationships/{pet_id_1}/{pet_id_2}")
 async def get_relationship(pet_id_1: str, pet_id_2: str):
     """Get relationship data between two pets."""
@@ -372,6 +381,7 @@ async def handle_message(message: ClientMessage):
             raise ValueError("Unknown petId")
         agent = orchestrator.agents[pet_id]
         response = await agent.respond_to_user(message.text or "")
+        get_store().reward_pet_growth(pet_id, "chat")
         await broadcast({
             "type": "pet_speak",
             "petId": pet_id,
@@ -394,6 +404,8 @@ async def handle_message(message: ClientMessage):
             raise ValueError("action is required for user_action")
         agent = orchestrator.agents[pet_id]
         response = agent.handle_action(action)
+        if action in GROWTH_EVENT_XP:
+            get_store().reward_pet_growth(pet_id, action)
         if response:
             await broadcast({
                 "type": "pet_speak",

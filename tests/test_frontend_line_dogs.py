@@ -118,6 +118,25 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
         self.assertIn("setIgnoreMouseEvents(false)", panel)
         self.assertIn("setIgnoreMouseEvents(true)", panel)
 
+    def test_settings_growth_tab_loads_persistent_profiles_on_demand(self):
+        panel = (
+            ROOT / "src" / "components" / "settings" / "SettingsPanel.tsx"
+        ).read_text(encoding="utf-8")
+        viewer_path = (
+            ROOT / "src" / "components" / "settings" / "GrowthViewer.tsx"
+        )
+
+        self.assertIn("type SettingsTab = 'llm' | 'voice' | 'pets' | 'memory' | 'growth' | 'about'", panel)
+        self.assertIn("{ id: 'growth'", panel)
+        self.assertIn("activeTab === 'growth' && <GrowthViewer", panel)
+        self.assertTrue(viewer_path.is_file())
+        viewer = viewer_path.read_text(encoding="utf-8")
+        self.assertIn("/api/agents/growth/", viewer)
+        self.assertIn("useEffect", viewer)
+        self.assertIn("petIdsKey", viewer)
+        self.assertIn("let active = true", viewer)
+        self.assertIn("active = false", viewer)
+
     def test_toolbar_hide_keeps_mouse_events_enabled_for_open_panels(self):
         app = (ROOT / "src" / "App.tsx").read_text(encoding="utf-8")
 
