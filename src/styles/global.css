@@ -161,19 +161,20 @@
   left: 50%;
   transform: translateX(-50%);
   margin-bottom: 12px;
-  background: white;
-  border-radius: 12px;
+  background: #fffaf0;
+  border: 1px solid rgba(244, 127, 120, 0.24);
+  border-radius: 16px;
   padding: 10px 14px;
   max-width: 220px;
   min-width: 60px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 20px rgba(116, 81, 61, 0.16);
   animation: bubbleIn 0.3s ease;
   pointer-events: none;
 }
 
 .reply-text {
   font-size: 14px;
-  color: #1f2937;
+  color: #5f463b;
   line-height: 1.5;
   word-break: break-word;
 }
@@ -187,7 +188,7 @@
   height: 0;
   border-left: 8px solid transparent;
   border-right: 8px solid transparent;
-  border-top: 8px solid white;
+  border-top: 8px solid #fffaf0;
 }
 
 @keyframes bubbleIn {

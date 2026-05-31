@@ -2,10 +2,15 @@ import React, { useRef, useEffect } from 'react'
 import { ChatBubble } from './ChatBubble'
 import { ChatInput } from './ChatInput'
 import { ChatMessage } from '../../types/chat'
+import {
+  getLineDogPetName,
+  lineDogAnimations,
+} from '../desktop/lineDogAnimations'
 
 interface ChatPanelProps {
   petId: string
   petName: string
+  petNames: Record<string, string>
   messages: ChatMessage[]
   onSend: (text: string) => void
   onClose: () => void
@@ -14,11 +19,13 @@ interface ChatPanelProps {
 export const ChatPanel: React.FC<ChatPanelProps> = ({
   petId,
   petName,
+  petNames,
   messages,
   onSend,
   onClose,
 }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const pet = getLineDogPetName(petId)
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -34,14 +41,20 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
       {/* Header */}
       <div className="chat-header">
         <div className="chat-header-info">
-          <span className="chat-header-avatar">🐾</span>
+          <span className="chat-header-avatar">
+            <img
+              alt={petName}
+              className="chat-header-avatar-image"
+              src={lineDogAnimations[pet].idle}
+            />
+          </span>
           <div>
             <div className="chat-header-name">{petName}</div>
-            <div className="chat-header-status">Online</div>
+            <div className="chat-header-status">正在陪着你</div>
           </div>
         </div>
-        <button className="chat-close-btn" onClick={onClose} title="Close">
-          ✕
+        <button className="chat-close-btn" onClick={onClose} title="关闭对话">
+          ×
         </button>
       </div>
 
@@ -49,12 +62,12 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
       <div className="chat-messages">
         {messages.length === 0 && (
           <div className="chat-empty">
-            <span className="chat-empty-emoji">👋</span>
-            <p>和 {petName} 打个招呼吧！</p>
+            <span className="chat-empty-emoji">🐾</span>
+            <p>和 {petName} 打个招呼吧</p>
           </div>
         )}
         {messages.map((msg) => (
-          <ChatBubble key={msg.id} message={msg} />
+          <ChatBubble key={msg.id} message={msg} petNames={petNames} />
         ))}
         <div ref={messagesEndRef} />
       </div>
@@ -68,19 +81,28 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
           right: 20px;
           top: 50%;
           transform: translateY(-50%);
-          width: 360px;
-          height: 560px;
-          background: rgba(255, 255, 255, 0.95);
+          width: 374px;
+          height: min(590px, calc(100vh - 48px));
+          background: #fffaf0;
+          background: rgba(255, 250, 240, 0.96);
           backdrop-filter: blur(20px);
-          border-radius: 16px;
-          box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
+          border-radius: 24px;
+          box-shadow: 0 18px 44px rgba(116, 81, 61, 0.18), 0 4px 12px rgba(244, 127, 120, 0.12);
           display: flex;
           flex-direction: column;
           overflow: hidden;
           pointer-events: auto;
           z-index: 50;
           animation: slideIn 0.3s ease;
-          border: 1px solid rgba(255, 255, 255, 0.6);
+          border: 1px solid rgba(244, 127, 120, 0.28);
+        }
+
+        .chat-panel::before {
+          content: '';
+          display: block;
+          height: 3px;
+          background: #f47f78;
+          flex-shrink: 0;
         }
 
         @keyframes slideIn {
@@ -92,9 +114,9 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 14px 16px;
-          border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-          background: rgba(255, 255, 255, 0.8);
+          padding: 14px 18px 12px;
+          border-bottom: 1px solid rgba(244, 127, 120, 0.2);
+          background: rgba(255, 247, 233, 0.9);
         }
 
         .chat-header-info {
@@ -104,18 +126,32 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
         }
 
         .chat-header-avatar {
-          font-size: 28px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 52px;
+          height: 52px;
+          overflow: hidden;
+          border-radius: 18px;
+          background: rgba(255, 255, 255, 0.72);
+          border: 1px solid rgba(244, 127, 120, 0.2);
+        }
+
+        .chat-header-avatar-image {
+          width: 62px;
+          height: 62px;
+          object-fit: contain;
         }
 
         .chat-header-name {
           font-size: 15px;
           font-weight: 600;
-          color: #1f2937;
+          color: #5f463b;
         }
 
         .chat-header-status {
           font-size: 11px;
-          color: #22c55e;
+          color: #d76864;
           font-weight: 500;
         }
 
@@ -123,7 +159,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
           background: none;
           border: none;
           font-size: 16px;
-          color: #9ca3af;
+          color: #b67c73;
           cursor: pointer;
           width: 28px;
           height: 28px;
@@ -135,14 +171,14 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
         }
 
         .chat-close-btn:hover {
-          background: rgba(0, 0, 0, 0.06);
-          color: #4b5563;
+          background: rgba(244, 127, 120, 0.14);
+          color: #8f514d;
         }
 
         .chat-messages {
           flex: 1;
           overflow-y: auto;
-          padding: 16px;
+          padding: 18px 16px;
           display: flex;
           flex-direction: column;
           gap: 8px;
@@ -154,7 +190,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          color: #9ca3af;
+          color: #a5877b;
           gap: 8px;
         }
 

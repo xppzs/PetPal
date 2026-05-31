@@ -115,6 +115,35 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
         self.assertIn("setIgnoreMouseEvents(false)", panel)
         self.assertIn("setIgnoreMouseEvents(true)", panel)
 
+    def test_chat_panel_uses_line_dog_identity_and_warm_card_styles(self):
+        app = (ROOT / "src" / "App.tsx").read_text(encoding="utf-8")
+        panel = (
+            ROOT / "src" / "components" / "chat" / "ChatPanel.tsx"
+        ).read_text(encoding="utf-8")
+        bubble = (
+            ROOT / "src" / "components" / "chat" / "ChatBubble.tsx"
+        ).read_text(encoding="utf-8")
+        input_component = (
+            ROOT / "src" / "components" / "chat" / "ChatInput.tsx"
+        ).read_text(encoding="utf-8")
+        global_css = (ROOT / "src" / "styles" / "global.css").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("petNames={petNames}", app)
+        self.assertIn("getLineDogPetName", panel)
+        self.assertIn("lineDogAnimations", panel)
+        self.assertIn("className=\"chat-header-avatar-image\"", panel)
+        self.assertIn('title="关闭对话"', panel)
+        self.assertIn("petNames: Record<string, string>", bubble)
+        self.assertIn("message.targetPetId", bubble)
+        self.assertIn("bubble-speaker", bubble)
+        self.assertIn("bubble-target", bubble)
+        self.assertIn("#f47f78", panel.lower())
+        self.assertIn("#fffaf0", panel.lower())
+        self.assertIn("#f47f78", input_component.lower())
+        self.assertIn("#fffaf0", global_css.lower())
+
     def test_settings_panel_temporarily_disables_window_mouse_passthrough(self):
         panel = (
             ROOT / "src" / "components" / "settings" / "SettingsPanel.tsx"
@@ -278,6 +307,21 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
 
         self.assertIn("interactionTokenRef", canvas)
         self.assertIn("interactionTokenRef.current = nextInteractionToken", canvas)
+
+    def test_natural_pet_meetings_request_existing_backend_dialogue_with_an_independent_cooldown(self):
+        canvas = (
+            ROOT / "src" / "components" / "desktop" / "DesktopCanvas.tsx"
+        ).read_text(encoding="utf-8")
+        app = (ROOT / "src" / "App.tsx").read_text(encoding="utf-8")
+
+        self.assertIn("onPetsMeet: () => void", canvas)
+        self.assertIn("dialogueRequestCooldownUntilRef", canvas)
+        self.assertIn("shouldRequestPetDialogue", canvas)
+        self.assertIn("PET_DIALOGUE_REQUEST_COOLDOWN_MS", canvas)
+        self.assertIn("onPetsMeet()", canvas)
+        self.assertIn("handlePetsMeet", app)
+        self.assertIn("sendMessage({ type: 'trigger_pet_convo' })", app)
+        self.assertIn("onPetsMeet={handlePetsMeet}", app)
 
     def test_electron_reports_sidecar_startup_failures(self):
         main = (ROOT / "electron" / "main.ts").read_text(encoding="utf-8")

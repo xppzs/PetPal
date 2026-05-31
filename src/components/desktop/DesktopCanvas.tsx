@@ -1,12 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { PetState } from '../../types/pet'
 import { canPetsInteract } from './petInteraction'
+import {
+  PET_DIALOGUE_REQUEST_COOLDOWN_MS,
+  shouldRequestPetDialogue,
+} from './petDialogue'
 import { PetMotionSnapshot } from './petMotion'
 import { PetSprite } from './PetSprite'
 
 interface DesktopCanvasProps {
   pets: PetState[]
   onPetClick: (petId: string) => void
+  onPetsMeet: () => void
 }
 
 const INTERACTION_MS = 3200
@@ -15,11 +20,13 @@ const INTERACTION_COOLDOWN_MS = 9000
 export const DesktopCanvas: React.FC<DesktopCanvasProps> = ({
   pets,
   onPetClick,
+  onPetsMeet,
 }) => {
   const snapshotsRef = useRef<Record<string, PetMotionSnapshot>>({})
   const interactionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const interactionTokenRef = useRef<string | null>(null)
   const cooldownUntilRef = useRef(0)
+  const dialogueRequestCooldownUntilRef = useRef(0)
   const [interactionToken, setInteractionToken] = useState<string | null>(null)
 
   const clearInteraction = useCallback(() => {
@@ -58,9 +65,14 @@ export const DesktopCanvas: React.FC<DesktopCanvasProps> = ({
     const nextInteractionToken = crypto.randomUUID()
     interactionTokenRef.current = nextInteractionToken
     setInteractionToken(nextInteractionToken)
-    cooldownUntilRef.current = Date.now() + INTERACTION_COOLDOWN_MS
+    const now = Date.now()
+    cooldownUntilRef.current = now + INTERACTION_COOLDOWN_MS
+    if (shouldRequestPetDialogue(now, dialogueRequestCooldownUntilRef.current)) {
+      dialogueRequestCooldownUntilRef.current = now + PET_DIALOGUE_REQUEST_COOLDOWN_MS
+      onPetsMeet()
+    }
     interactionTimeoutRef.current = setTimeout(clearInteraction, INTERACTION_MS)
-  }, [clearInteraction, pets])
+  }, [clearInteraction, onPetsMeet, pets])
 
   const getPosition = (index: number, total: number) => {
     const petWidth = 140

@@ -53,21 +53,21 @@ export const ChatInput: React.FC<ChatInputProps> = ({ onSend, placeholder }) => 
         .chat-input-container {
           padding: 12px 16px;
           border-top: 1px solid rgba(0, 0, 0, 0.06);
-          background: rgba(255, 255, 255, 0.8);
+          background: rgba(255, 247, 233, 0.92);
         }
 
         .chat-input-wrapper {
           display: flex;
           align-items: center;
           gap: 8px;
-          background: #f3f4f6;
+          background: rgba(255, 255, 255, 0.84);
           border-radius: 12px;
           padding: 4px 4px 4px 14px;
           transition: box-shadow 0.2s;
         }
 
         .chat-input-wrapper:focus-within {
-          box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+          box-shadow: 0 0 0 2px rgba(244, 127, 120, 0.3);
           background: white;
         }
 
@@ -77,7 +77,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({ onSend, placeholder }) => 
           outline: none;
           background: transparent;
           font-size: 14px;
-          color: #1f2937;
+          color: #5f463b;
           font-family: inherit;
         }
 
@@ -90,7 +90,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({ onSend, placeholder }) => 
           height: 36px;
           border: none;
           border-radius: 10px;
-          background: #6366f1;
+          background: #f47f78;
           color: white;
           cursor: pointer;
           display: flex;
@@ -101,7 +101,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({ onSend, placeholder }) => 
         }
 
         .chat-send-btn:hover:not(:disabled) {
-          background: #4f46e5;
+          background: #e66e68;
           transform: scale(1.05);
         }
 

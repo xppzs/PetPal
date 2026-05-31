@@ -22,6 +22,7 @@ const App: React.FC = () => {
   const setPetReply = usePetStore((s) => s.setPetReply)
   const startPetConversation = useChatStore((s) => s.startPetConversation)
   const endPetConversation = useChatStore((s) => s.endPetConversation)
+  const petNames = Object.fromEntries(pets.map((pet) => [pet.petId, pet.name]))
 
   const showToolbar = useCallback(() => {
     if (toolbarHideTimerRef.current) {
@@ -160,12 +161,17 @@ const App: React.FC = () => {
     sendMessage({ type: 'user_action', petId, action: 'pet' })
   }
 
+  const handlePetsMeet = useCallback(() => {
+    sendMessage({ type: 'trigger_pet_convo' })
+  }, [sendMessage])
+
   return (
     <div className="app-container">
       {/* Desktop pets area */}
       <DesktopCanvas
         pets={pets}
         onPetClick={handlePetClick}
+        onPetsMeet={handlePetsMeet}
       />
 
       <div
@@ -195,6 +201,7 @@ const App: React.FC = () => {
         <ChatPanel
           petId={activePetId}
           petName={pets.find((p) => p.petId === activePetId)?.name ?? 'Pet'}
+          petNames={petNames}
           messages={chatMessages[activePetId] ?? []}
           onSend={handleSendMessage}
           onClose={() => setChatOpen(false)}
