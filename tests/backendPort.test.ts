@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   buildBackendUrl,
+  classifyBackendHealth,
   findBackendPort,
   parseBackendPort,
 } from '../electron/backendPort.ts'
@@ -21,6 +22,20 @@ test('selects the next available port when another app owns the default', async 
 
   assert.deepEqual(result, { port: 8766, reuseExisting: false })
   assert.equal(buildBackendUrl(result.port), 'ws://127.0.0.1:8766/ws')
+})
+
+test('only reuses a PetPal backend with the current protocol version', () => {
+  assert.equal(classifyBackendHealth(200, {
+    service: 'petpal',
+    protocolVersion: 2,
+  }), 'petpal')
+  assert.equal(classifyBackendHealth(200, {
+    service: 'petpal',
+    protocolVersion: 1,
+  }), 'occupied')
+  assert.equal(classifyBackendHealth(200, {
+    service: 'petpal',
+  }), 'occupied')
 })
 
 test('uses the configured backend port only when it is a valid TCP port', () => {

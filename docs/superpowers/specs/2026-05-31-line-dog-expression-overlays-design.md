@@ -20,7 +20,7 @@ backend:
 | `angry` | A compact anger mark |
 | `bored` | A subtle ellipsis |
 
-Existing GIF behavior remains unchanged for `happy`, `sad`, `think`, speech,
+Existing GIF behavior remains unchanged for `happy`, `sad`, `think`, replies,
 patrol, climbing, drag, and pet-to-pet interaction states.
 
 ## Visual Rules
@@ -33,7 +33,7 @@ honors reduced-motion preferences.
 
 Motion-specific gestures take priority over mood decoration. The overlay is
 hidden while a pet is dragged or participating in a pet-to-pet interaction.
-During ordinary rest, patrol, climbing, window visits, speech, and thinking it
+During ordinary rest, patrol, climbing, window visits, replies, and thinking it
 may remain visible because it acts as a low-key mood accent.
 
 ## Architecture

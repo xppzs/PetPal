@@ -1,5 +1,4 @@
 import React, { useState, useRef } from 'react'
-import { STTButton } from './STTButton'
 
 interface ChatInputProps {
   onSend: (text: string) => void
@@ -25,16 +24,6 @@ export const ChatInput: React.FC<ChatInputProps> = ({ onSend, placeholder }) => 
     }
   }
 
-  const handleTranscript = (transcript: string) => {
-    setText((prev) => {
-      // If there's existing text, append with space; otherwise replace
-      const separator = prev.trim() ? ' ' : ''
-      return prev + separator + transcript
-    })
-    // Focus input after receiving transcript
-    inputRef.current?.focus()
-  }
-
   return (
     <div className="chat-input-container">
       <div className="chat-input-wrapper">
@@ -47,7 +36,6 @@ export const ChatInput: React.FC<ChatInputProps> = ({ onSend, placeholder }) => 
           onKeyDown={handleKeyDown}
           placeholder={placeholder || '输入消息...'}
         />
-        <STTButton onTranscript={handleTranscript} />
         <button
           className="chat-send-btn"
           onClick={handleSend}

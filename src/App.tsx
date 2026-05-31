@@ -19,7 +19,7 @@ const App: React.FC = () => {
   const addMessage = useChatStore((s) => s.addMessage)
   const chatMessages = useChatStore((s) => s.messages)
   const setPetEmotion = usePetStore((s) => s.setPetEmotion)
-  const setPetSpeech = usePetStore((s) => s.setPetSpeech)
+  const setPetReply = usePetStore((s) => s.setPetReply)
   const startPetConversation = useChatStore((s) => s.startPetConversation)
   const endPetConversation = useChatStore((s) => s.endPetConversation)
 
@@ -67,7 +67,7 @@ const App: React.FC = () => {
     if (!lastMessage) return
 
     switch (lastMessage.type) {
-      case 'pet_speak': {
+      case 'pet_reply': {
         addMessage({
           id: crypto.randomUUID(),
           petId: lastMessage.petId,
@@ -76,7 +76,7 @@ const App: React.FC = () => {
           emotion: lastMessage.emotion,
           timestamp: Date.now(),
         })
-        setPetSpeech(lastMessage.petId, lastMessage.text)
+        setPetReply(lastMessage.petId, lastMessage.text)
         break
       }
       case 'emotion_update': {
@@ -101,7 +101,7 @@ const App: React.FC = () => {
           timestamp: Date.now(),
           targetPetId: lastMessage.to,
         })
-        setPetSpeech(lastMessage.from, lastMessage.text)
+        setPetReply(lastMessage.from, lastMessage.text)
         // Also add to the active conversation if there is one
         const activeConvo = useChatStore.getState().getActiveConversation()
         if (activeConvo) {
@@ -135,7 +135,7 @@ const App: React.FC = () => {
     lastMessage,
     addMessage,
     setPetEmotion,
-    setPetSpeech,
+    setPetReply,
     startPetConversation,
     endPetConversation,
   ])

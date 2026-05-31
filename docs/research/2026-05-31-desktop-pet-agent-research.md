@@ -53,7 +53,7 @@ OpenPets keeps desktop bubbles short and treats them as an ambient surface rathe
 than a full chat transcript. It also validates bubbles before showing them so
 URLs, filesystem paths, secret-like values, code blocks, and multiline text do not
 leak onto the desktop. PetPal now applies the same principle to its transient
-speech bubbles while retaining the complete reply in the chat panel.
+reply bubbles while retaining the complete reply in the chat panel.
 
 ### Petdex, pyCatAI-pet, and Buddy
 

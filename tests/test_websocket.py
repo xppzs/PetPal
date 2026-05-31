@@ -53,7 +53,7 @@ async def test_user_message():
         # Wait for response
         responses = []
         try:
-            for _ in range(3):  # Expect up to 3 messages (pet_speak + emotion_update)
+            for _ in range(3):  # Expect up to 3 messages (pet_reply + emotion_update)
                 resp = await asyncio.wait_for(ws.recv(), timeout=15.0)
                 data = json.loads(resp)
                 responses.append(data)
@@ -62,12 +62,12 @@ async def test_user_message():
         except asyncio.TimeoutError:
             pass
 
-        # Verify we got a pet_speak response
-        speak_msgs = [m for m in responses if m.get("type") == "pet_speak"]
-        assert len(speak_msgs) > 0, "No pet_speak response received!"
-        assert speak_msgs[0]["petId"] == "cat_tsundere_01"
-        assert len(speak_msgs[0]["text"]) > 0
-        print(f"  [PASS] Cat responded: \"{speak_msgs[0]['text'][:60]}...\"")
+        # Verify we got a pet_reply response
+        reply_msgs = [m for m in responses if m.get("type") == "pet_reply"]
+        assert len(reply_msgs) > 0, "No pet_reply response received!"
+        assert reply_msgs[0]["petId"] == "cat_tsundere_01"
+        assert len(reply_msgs[0]["text"]) > 0
+        print(f"  [PASS] Cat responded: \"{reply_msgs[0]['text'][:60]}...\"")
 
 
 async def test_user_action():
@@ -86,7 +86,7 @@ async def test_user_action():
             resp = await asyncio.wait_for(ws.recv(), timeout=5.0)
             data = json.loads(resp)
             print(f"  [RECV] {data['type']}: {data.get('text', '')}")
-            assert data["type"] == "pet_speak"
+            assert data["type"] == "pet_reply"
             print(f"  [PASS] Dog reacted to petting")
         except asyncio.TimeoutError:
             print(f"  [WARN] No response to action (may be normal)")
@@ -115,7 +115,7 @@ async def test_multi_turn_conversation():
                 while True:
                     resp = await asyncio.wait_for(ws.recv(), timeout=15.0)
                     data = json.loads(resp)
-                    if data.get("type") == "pet_speak":
+                    if data.get("type") == "pet_reply":
                         print(f"  [TURN {i+1}] Cat: {data['text'][:80]}")
                         break
                     else:

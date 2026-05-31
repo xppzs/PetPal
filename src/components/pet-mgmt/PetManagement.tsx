@@ -26,7 +26,6 @@ const PET_TEMPLATES: Omit<PetCharacter, 'petId'>[] = [
       likes: ['小鱼干', '晒太阳', '被忽视后再被接近'],
       dislikes: ['大声噪音', '被抱着', '狗'],
     },
-    voice: { ttsProvider: 'edge_tts', voiceId: 'zh-CN-XiaoxiaoNeural', pitch: 1.05, speed: 0.9 },
     initialEmotion: { valence: 0.5, arousal: 0.3, dominance: 0.6, trust: 0.4, energy: 0.5 },
   },
   {
@@ -47,7 +46,6 @@ const PET_TEMPLATES: Omit<PetCharacter, 'petId'>[] = [
       likes: ['散步', '玩球', '被摸头', '零食'],
       dislikes: ['被独自留下', '打雷', '猫（但其实很好奇）'],
     },
-    voice: { ttsProvider: 'edge_tts', voiceId: 'zh-CN-YunxiNeural', pitch: 1.1, speed: 1.1 },
     initialEmotion: { valence: 0.7, arousal: 0.6, dominance: 0.4, trust: 0.8, energy: 0.7 },
   },
 ]

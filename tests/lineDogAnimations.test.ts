@@ -13,7 +13,6 @@ test('animation manifest exposes every supported line-dog action', () => {
       'idle',
       'patrol',
       'climb',
-      'speak',
       'happy',
       'sad',
       'think',

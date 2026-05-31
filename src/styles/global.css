@@ -155,7 +155,7 @@
   animation: expressionFloat 3s ease-in-out infinite;
 }
 
-.speech-bubble {
+.reply-bubble {
   position: absolute;
   bottom: 100%;
   left: 50%;
@@ -171,14 +171,14 @@
   pointer-events: none;
 }
 
-.speech-text {
+.reply-text {
   font-size: 14px;
   color: #1f2937;
   line-height: 1.5;
   word-break: break-word;
 }
 
-.speech-tail {
+.reply-tail {
   position: absolute;
   bottom: -8px;
   left: 50%;
@@ -198,12 +198,6 @@
 @keyframes idle {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
-}
-
-@keyframes speaking {
-  0%, 100% { transform: scale(1) translateY(0); }
-  25% { transform: scale(1.04) translateY(-2px); }
-  75% { transform: scale(0.97) translateY(1px); }
 }
 
 @keyframes thinking {
@@ -252,7 +246,6 @@
 }
 
 .pet-idle .pet-avatar { animation: idle 3s ease-in-out infinite; }
-.pet-speaking .pet-avatar { animation: speaking 0.5s ease-in-out infinite; }
 .pet-thinking .pet-avatar { animation: thinking 2.5s ease-in-out infinite; }
 .pet-happy .pet-avatar { animation: happy 1s ease-in-out infinite; }
 .pet-sad .pet-avatar { animation: sad 3s ease-in-out infinite; }

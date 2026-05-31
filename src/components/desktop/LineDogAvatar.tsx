@@ -8,7 +8,6 @@ export type LineDogVisualState =
   | 'idle'
   | 'patrol'
   | 'climb'
-  | 'speak'
   | 'happy'
   | 'sad'
   | 'think'

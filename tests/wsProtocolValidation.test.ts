@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { isServerMessage } from '../src/hooks/wsProtocolValidation.ts'
 
-test('accepts a complete pet speech message', () => {
+test('accepts a complete pet text reply message', () => {
   assert.equal(isServerMessage({
-    type: 'pet_speak',
+    type: 'pet_reply',
     petId: 'dog_enthusiastic_01',
     text: 'hello',
     emotion: 'happy',
@@ -13,8 +13,17 @@ test('accepts a complete pet speech message', () => {
 
 test('rejects server messages that omit required fields', () => {
   assert.equal(isServerMessage({
+    type: 'pet_reply',
+    petId: 'dog_enthusiastic_01',
+  }), false)
+})
+
+test('rejects the retired pet_speak message type', () => {
+  assert.equal(isServerMessage({
     type: 'pet_speak',
     petId: 'dog_enthusiastic_01',
+    text: 'hello',
+    emotion: 'happy',
   }), false)
 })
 

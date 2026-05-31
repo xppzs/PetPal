@@ -45,14 +45,6 @@ class PetAppearance(BaseModel):
     emoji: str = "🐾"
 
 
-class PetVoice(BaseModel):
-    """Voice/TTS configuration."""
-    tts_provider: str = "edge_tts"
-    voice_id: str = "zh-CN-XiaoxiaoNeural"
-    pitch: float = 1.0
-    speed: float = 1.0
-
-
 class PetCharacter(BaseModel):
     """Complete pet character definition."""
     pet_id: str
@@ -61,7 +53,6 @@ class PetCharacter(BaseModel):
     personality_archetype: str
     appearance: PetAppearance
     personality: PetPersonality
-    voice: PetVoice
     initial_emotion: EmotionInit
     source_path: Optional[str] = Field(default=None, exclude=True)
 

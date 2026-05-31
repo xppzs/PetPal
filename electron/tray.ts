@@ -40,7 +40,7 @@ export function setupTray(getMainWindow: () => BrowserWindow | null) {
     {
       label: '始终置顶',
       type: 'checkbox',
-      checked: false,
+      checked: true,
       click: (menuItem) => {
         getMainWindow()?.setAlwaysOnTop(menuItem.checked, 'floating')
       },

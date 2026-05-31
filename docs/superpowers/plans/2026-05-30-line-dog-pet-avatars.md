@@ -109,7 +109,7 @@ In `backend/data/pets/cat_tsundere.json`, change only the top-level name, animal
 }
 ```
 
-Preserve the existing `personality`, `voice`, and `initial_emotion` objects below the shown section byte-for-byte.
+Preserve the existing `personality` and `initial_emotion` objects below the shown section byte-for-byte.
 
 In `backend/data/pets/dog_enthusiastic.json`, change only the top-level name and appearance object:
 
@@ -129,7 +129,7 @@ In `backend/data/pets/dog_enthusiastic.json`, change only the top-level name and
 }
 ```
 
-Preserve the existing `personality`, `voice`, and `initial_emotion` objects below the shown section byte-for-byte.
+Preserve the existing `personality` and `initial_emotion` objects below the shown section byte-for-byte.
 
 - [ ] **Step 4: Run the test to verify it passes**
 
@@ -157,7 +157,7 @@ Create `src/components/desktop/LineDogAvatar.tsx`:
 ```tsx
 import React from 'react'
 
-export type LineDogVisualState = 'idle' | 'speak' | 'happy' | 'sad' | 'think' | 'blink'
+export type LineDogVisualState = 'idle' | 'happy' | 'sad' | 'think' | 'blink'
 
 interface LineDogAvatarProps {
   petId: string
@@ -179,7 +179,6 @@ const lineProps = {
 const Face: React.FC<FaceProps> = ({ visualState }) => {
   const hasClosedEyes = visualState === 'blink' || visualState === 'happy'
   const isSad = visualState === 'sad'
-  const isSpeaking = visualState === 'speak'
 
   return (
     <g>
@@ -195,9 +194,7 @@ const Face: React.FC<FaceProps> = ({ visualState }) => {
         </>
       )}
       <ellipse cx="70" cy="70" rx="4.8" ry="4" fill="#171512" />
-      {isSpeaking ? (
-        <path d="M70 74 q-1 14 12 10 q7 -4 1 -11" fill="#F47F78" {...lineProps} />
-      ) : isSad ? (
+      {isSad ? (
         <path d="M59 82 q11 -9 22 0" {...lineProps} />
       ) : (
         <path d="M70 73 q0 10 -10 10 M70 73 q1 10 11 10" {...lineProps} />
@@ -285,7 +282,6 @@ function getFrameKey(
   state: PetState['agentState'],
   emotion: PetState['emotion'],
 ): LineDogVisualState {
-  if (state === 'interacting_user' || state === 'interacting_pet') return 'speak'
   if (state === 'thinking') return 'think'
   if (emotion.valence > 0.5 && emotion.arousal > 0.5) return 'happy'
   if (emotion.valence < -0.3) return 'sad'
@@ -303,10 +299,6 @@ Replace the pixel frame selection block with:
 
   if (isBlinking && baseKey === 'idle') {
     visualState = 'blink'
-  }
-
-  if (baseKey === 'speak' && animTick % 2 === 0) {
-    visualState = 'idle'
   }
 
   const glowColor = getGlowColor(pet.emotion)
@@ -395,10 +387,9 @@ Verify:
 2. 麦麦 is a tan drop-ear line dog with a red collar.
 3. The semi-transparent square pixel-avatar background is gone.
 4. Both names render correctly below their avatars.
-5. Idle floating, random blink, speaking mouth toggle, happy jump, sad slowdown, thinking tilt, drag, click, glow, and speech bubbles remain usable.
-6. The avatars, badges, and speech bubbles are not clipped.
+5. Idle floating, random blink, happy jump, sad slowdown, thinking tilt, drag, click, glow, and reply bubbles remain usable.
+6. The avatars, badges, and reply bubbles are not clipped.
 
 - [ ] **Step 4: Stop the local frontend and record the result**
 
 Stop the foreground development process with `Ctrl+C`. Summarize the automated checks and the visual observations. Skip commit because `.git` is absent.
-

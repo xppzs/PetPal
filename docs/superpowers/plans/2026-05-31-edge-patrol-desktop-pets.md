@@ -92,7 +92,6 @@ In `src/components/desktop/LineDogAvatar.tsx`, extend the visual state:
 export type LineDogVisualState =
   | 'idle'
   | 'patrol'
-  | 'speak'
   | 'happy'
   | 'sad'
   | 'think'
@@ -110,7 +109,6 @@ const animations: Record<PetName, Record<AnimationState, string>> = {
   tuanzai: {
     idle: '/line-dogs/tuanzai/idle.gif',
     patrol: '/line-dogs/tuanzai/happy.gif',
-    speak: '/line-dogs/tuanzai/speak.gif',
     happy: '/line-dogs/tuanzai/happy.gif',
     sad: '/line-dogs/tuanzai/sad.gif',
     think: '/line-dogs/tuanzai/think.gif',
@@ -120,7 +118,6 @@ const animations: Record<PetName, Record<AnimationState, string>> = {
   maimai: {
     idle: '/line-dogs/maimai/idle.gif',
     patrol: '/line-dogs/maimai/idle.gif',
-    speak: '/line-dogs/maimai/speak.gif',
     happy: '/line-dogs/maimai/happy.gif',
     sad: '/line-dogs/maimai/sad.gif',
     think: '/line-dogs/maimai/think.gif',
@@ -656,4 +653,3 @@ Check:
 
 Stop the foreground preview with `Ctrl+C`. Do not stop the user's existing
 backend process or unrelated Electron windows.
-

@@ -31,7 +31,7 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
 
     def test_line_dog_gif_assets_exist_for_both_pets(self):
         for pet in ("tuanzai", "maimai"):
-            for state in ("idle", "speak", "happy", "sad", "think"):
+            for state in ("idle", "happy", "sad", "think"):
                 asset = ROOT / "public" / "line-dogs" / pet / f"{state}.gif"
                 self.assertTrue(asset.is_file(), asset)
                 self.assertIn(f"/line-dogs/{pet}/{state}.gif", self.animation_manifest)
@@ -100,7 +100,7 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
 
         self.assertNotIn('className="pet-emotion-badge"', sprite)
         self.assertNotIn('className="pet-name"', sprite)
-        self.assertIn("visibleSpeech", sprite)
+        self.assertIn("visibleReply", sprite)
         self.assertIn("4000", sprite)
         self.assertIn("toolbar-hotspot", app)
         self.assertIn("scheduleToolbarHide", app)
@@ -131,7 +131,7 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
             ROOT / "src" / "components" / "settings" / "GrowthViewer.tsx"
         )
 
-        self.assertIn("type SettingsTab = 'llm' | 'voice' | 'pets' | 'memory' | 'growth' | 'about'", panel)
+        self.assertIn("type SettingsTab = 'llm' | 'pets' | 'memory' | 'growth' | 'about'", panel)
         self.assertIn("{ id: 'growth'", panel)
         self.assertIn("activeTab === 'growth' && <GrowthViewer", panel)
         self.assertTrue(viewer_path.is_file())
@@ -262,14 +262,14 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
         self.assertIn("&& phase !== 'visiting_window'", sprite)
         self.assertNotIn("phase === 'resting'\n        ||", sprite)
 
-    def test_resting_pets_do_not_keep_a_speaking_interval_alive(self):
+    def test_resting_pets_do_not_force_a_reply_animation(self):
         sprite = (
             ROOT / "src" / "components" / "desktop" / "PetSprite.tsx"
         ).read_text(encoding="utf-8")
 
         self.assertNotIn("setAnimTick", sprite)
         self.assertNotIn("animTick", sprite)
-        self.assertIn("if (visibleSpeech) visualState = 'speak'", sprite)
+        self.assertNotIn("visualState = 'speak'", sprite)
 
     def test_pet_interaction_lock_is_updated_before_react_rerenders(self):
         canvas = (
@@ -359,19 +359,19 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
         self.assertIn("@media (prefers-reduced-motion: reduce)", global_css)
         self.assertIn(".pet-expression-overlay { animation: none; }", global_css)
 
-    def test_desktop_speech_uses_a_safe_preview(self):
+    def test_desktop_reply_uses_a_safe_preview(self):
         sprite = (
             ROOT / "src" / "components" / "desktop" / "PetSprite.tsx"
         ).read_text(encoding="utf-8")
 
-        self.assertIn("createSafeSpeechPreview", sprite)
+        self.assertIn("createSafeReplyPreview", sprite)
 
     def test_package_scripts_do_not_include_forbidden_recursive_delete(self):
         package_json = (ROOT / "package.json").read_text(encoding="utf-8")
 
         self.assertNotIn("rm -rf", package_json)
 
-    def test_electron_uses_dynamic_petpal_backend_port_and_optional_topmost(self):
+    def test_electron_uses_dynamic_petpal_backend_port_and_default_topmost(self):
         sidecar = (ROOT / "electron" / "sidecar.ts").read_text(encoding="utf-8")
         preload = (ROOT / "electron" / "preload.ts").read_text(encoding="utf-8")
         main = (ROOT / "electron" / "main.ts").read_text(encoding="utf-8")
@@ -383,7 +383,8 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
         self.assertIn("findBackendPort", sidecar)
         self.assertIn("PETPAL_BACKEND_PORT", preload)
         self.assertIn("PETPAL_BACKEND_PORT", main)
-        self.assertIn("alwaysOnTop: false", main)
+        self.assertIn("alwaysOnTop: true", main)
+        self.assertIn("checked: true", tray)
         self.assertIn("始终置顶", tray)
         self.assertIn("getBackendUrl", hook)
 

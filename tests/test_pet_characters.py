@@ -51,12 +51,6 @@ class PetCharacterTests(unittest.TestCase):
                         "\u72d7",
                     ],
                 },
-                "voice": {
-                    "tts_provider": "edge_tts",
-                    "voice_id": "zh-CN-XiaoxiaoNeural",
-                    "pitch": 1.05,
-                    "speed": 0.9,
-                },
                 "initial_emotion": {
                     "valence": 0.5,
                     "arousal": 0.3,
@@ -107,12 +101,6 @@ class PetCharacterTests(unittest.TestCase):
                         "\u6253\u96f7",
                         "\u732b\uff08\u4f46\u5176\u5b9e\u5f88\u597d\u5947\uff09",
                     ],
-                },
-                "voice": {
-                    "tts_provider": "edge_tts",
-                    "voice_id": "zh-CN-YunxiNeural",
-                    "pitch": 1.1,
-                    "speed": 1.1,
                 },
                 "initial_emotion": {
                     "valence": 0.7,

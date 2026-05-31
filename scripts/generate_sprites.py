@@ -34,12 +34,11 @@ ANIMATIONS = {
     "idle":    {"frames": 4, "row": 0},
     "walk":    {"frames": 6, "row": 1},
     "sit":     {"frames": 3, "row": 2},
-    "speak":   {"frames": 4, "row": 3},
-    "happy":   {"frames": 6, "row": 4},
-    "sad":     {"frames": 4, "row": 5},
-    "sleep":   {"frames": 4, "row": 6},
-    "stretch": {"frames": 4, "row": 7},
-    "wag":     {"frames": 4, "row": 8},
+    "happy":   {"frames": 6, "row": 3},
+    "sad":     {"frames": 4, "row": 4},
+    "sleep":   {"frames": 4, "row": 5},
+    "stretch": {"frames": 4, "row": 6},
+    "wag":     {"frames": 4, "row": 7},
 }
 
 MAX_FRAMES = 6
@@ -265,8 +264,6 @@ class DogSprite:
                 frames.append(self._frame_walk(frame_idx))
             elif anim_name == "sit":
                 frames.append(self._frame_sit(frame_idx))
-            elif anim_name == "speak":
-                frames.append(self._frame_speak(frame_idx))
             elif anim_name == "happy":
                 frames.append(self._frame_happy(frame_idx))
             elif anim_name == "sad":
@@ -330,23 +327,6 @@ class DogSprite:
             self.draw_face(d, cx, hcy)
             self.draw_accessory(d, cx, hcy)
             self.draw_tail(d, cx + 14, bcy)
-
-        return self.make_frame(draw)
-
-    def _frame_speak(self, frame):
-        bob = [0, -1, 0, 0][frame % 4]
-        mouth_open = frame in [0, 2]
-
-        def draw(d):
-            cx, hcy = 32, 24 + bob
-            bcy = 42 + bob
-            self.draw_body(d, cx, bcy, 13, 9)
-            self.draw_legs_standing(d, cx, bcy + 9)
-            self.draw_head(d, cx, hcy, 15, 12)
-            self.draw_ears(d, cx, hcy, 15, 12)
-            self.draw_face(d, cx, hcy, mouth_open=mouth_open)
-            self.draw_accessory(d, cx, hcy)
-            self.draw_tail(d, cx + 13, bcy)
 
         return self.make_frame(draw)
 

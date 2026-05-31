@@ -16,7 +16,7 @@ async function createWindow() {
     y: 0,
     transparent: true,
     frame: false,
-    alwaysOnTop: false,
+    alwaysOnTop: true,
     resizable: false,
     skipTaskbar: true,
     hasShadow: false,

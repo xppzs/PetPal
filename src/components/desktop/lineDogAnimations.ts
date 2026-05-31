@@ -4,7 +4,6 @@ export type LineDogAnimationState =
   | 'idle'
   | 'patrol'
   | 'climb'
-  | 'speak'
   | 'happy'
   | 'sad'
   | 'think'
@@ -31,7 +30,6 @@ export const lineDogAnimations: Record<
     idle: '/line-dogs/tuanzai/idle.gif',
     patrol: '/line-dogs/tuanzai/happy.gif',
     climb: '/line-dogs/tuanzai/happy.gif',
-    speak: '/line-dogs/tuanzai/speak.gif',
     happy: '/line-dogs/tuanzai/happy.gif',
     sad: '/line-dogs/tuanzai/sad.gif',
     think: '/line-dogs/tuanzai/think.gif',
@@ -42,7 +40,6 @@ export const lineDogAnimations: Record<
     idle: '/line-dogs/maimai/idle.gif',
     patrol: '/line-dogs/maimai/idle.gif',
     climb: '/line-dogs/maimai/happy.gif',
-    speak: '/line-dogs/maimai/speak.gif',
     happy: '/line-dogs/maimai/happy.gif',
     sad: '/line-dogs/maimai/sad.gif',
     think: '/line-dogs/maimai/think.gif',

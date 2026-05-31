@@ -67,4 +67,3 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8765 --reload
 - Local-first with optional cloud LLM
 - SQLite + ChromaDB for memory (Phase 3)
 - BGE-small-zh-v1.5 for embeddings (Phase 3)
-- Edge TTS for voice (Phase 4)

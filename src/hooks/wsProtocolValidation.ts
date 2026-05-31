@@ -25,7 +25,7 @@ export function isServerMessage(value: unknown): value is ServerMessage {
   if (!isRecord(value) || typeof value.type !== 'string') return false
 
   switch (value.type) {
-    case 'pet_speak':
+    case 'pet_reply':
       return hasStrings(value, ['petId', 'text', 'emotion'])
     case 'pet_action':
       return hasStrings(value, ['petId', 'action'])

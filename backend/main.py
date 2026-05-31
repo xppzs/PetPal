@@ -11,7 +11,7 @@ from typing import Optional
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response, JSONResponse
+from fastapi.responses import JSONResponse
 
 from config import settings
 from agents.orchestrator import Orchestrator
@@ -23,18 +23,17 @@ from models.pet import PetCharacter
 from models.conversation import ClientMessage
 from memory.memory_manager import get_memory_manager
 from memory.sqlite_store import get_store
-from tts.tts_engine import TTSEngine
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
 )
 logger = logging.getLogger("petpal")
+BACKEND_PROTOCOL_VERSION = 2
 
 # Global state
 orchestrator: Optional[Orchestrator] = None
 connected_clients: list[WebSocket] = []
-tts_engine: Optional[TTSEngine] = None
 
 
 async def broadcast(message: dict):
@@ -87,7 +86,7 @@ def validate_client_message(payload: object) -> ClientMessage:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Startup and shutdown lifecycle."""
-    global orchestrator, tts_engine
+    global orchestrator
 
     logger.info("Starting PetPal backend...")
 
@@ -125,10 +124,6 @@ async def lifespan(app: FastAPI):
     orchestrator = Orchestrator(agents=agents, broadcast_fn=broadcast)
     orchestrator.start()
 
-    # Initialize TTS engine
-    tts_engine = TTSEngine()
-    logger.info("TTS engine initialized")
-
     logger.info("PetPal backend ready!")
     yield
 
@@ -163,6 +158,7 @@ async def global_exception_handler(request, exc):
 async def health_check():
     return {
         "service": "petpal",
+        "protocolVersion": BACKEND_PROTOCOL_VERSION,
         "status": "ok",
         "pets": list(orchestrator.agents.keys()) if orchestrator else [],
     }
@@ -282,54 +278,6 @@ async def get_all_relationships():
         raise HTTPException(status_code=500, detail=str(e))
 
 
-# ==================== TTS API ====================
-
-
-@app.post("/api/tts/synthesize")
-async def synthesize_speech(
-    text: str = Query(..., min_length=1, max_length=500),
-    voice_id: str = Query("zh-CN-XiaoxiaoNeural", min_length=1, max_length=100),
-    rate: str = Query("+0%", min_length=1, max_length=20),
-    pitch: str = Query("+0Hz", min_length=1, max_length=20),
-):
-    """Synthesize text to speech audio.
-
-    Returns MP3 audio bytes.
-    """
-    if not tts_engine:
-        raise HTTPException(status_code=503, detail="TTS engine not ready")
-
-    if not text or not text.strip():
-        raise HTTPException(status_code=400, detail="text parameter is required")
-
-    try:
-        audio_data = await tts_engine.synthesize(text.strip(), voice_id, rate, pitch)
-        return Response(content=audio_data, media_type="audio/mpeg")
-    except RuntimeError as e:
-        logger.warning(f"TTS synthesis failed: {e}")
-        raise HTTPException(status_code=503, detail=str(e))
-    except Exception as e:
-        logger.error(f"TTS synthesis error: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.get("/api/tts/voices")
-async def list_voices(language: str = "zh"):
-    """List available TTS voices, optionally filtered by language."""
-    if not tts_engine:
-        raise HTTPException(status_code=503, detail="TTS engine not ready")
-
-    try:
-        voices = await tts_engine.get_available_voices(language)
-        return {"voices": voices, "count": len(voices)}
-    except RuntimeError as e:
-        logger.warning(f"TTS voices list failed: {e}")
-        raise HTTPException(status_code=503, detail=str(e))
-    except Exception as e:
-        logger.error(f"TTS voices error: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
-
-
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
@@ -383,7 +331,7 @@ async def handle_message(message: ClientMessage):
         response = await agent.respond_to_user(message.text or "")
         get_store().reward_pet_growth(pet_id, "chat")
         await broadcast({
-            "type": "pet_speak",
+            "type": "pet_reply",
             "petId": pet_id,
             "text": response.text,
             "emotion": response.emotion,
@@ -408,7 +356,7 @@ async def handle_message(message: ClientMessage):
             get_store().reward_pet_growth(pet_id, action)
         if response:
             await broadcast({
-                "type": "pet_speak",
+                "type": "pet_reply",
                 "petId": pet_id,
                 "text": response.text,
                 "emotion": response.emotion,

@@ -1,6 +1,8 @@
 export type BackendPortState = 'available' | 'occupied' | 'petpal'
 export type BackendPortProbe = (port: number) => Promise<BackendPortState>
 
+export const BACKEND_PROTOCOL_VERSION = 2
+
 export interface BackendPortSelection {
   port: number
   reuseExisting: boolean
@@ -11,6 +13,20 @@ export function parseBackendPort(value: string | undefined, fallback = 8765) {
   return Number.isInteger(port) && port >= 1 && port <= 65535
     ? port
     : fallback
+}
+
+export function classifyBackendHealth(
+  statusCode: number | undefined,
+  health: unknown,
+): BackendPortState {
+  if (typeof health !== 'object' || health === null) return 'occupied'
+  const payload = health as Record<string, unknown>
+
+  return statusCode === 200
+    && payload.service === 'petpal'
+    && payload.protocolVersion === BACKEND_PROTOCOL_VERSION
+    ? 'petpal'
+    : 'occupied'
 }
 
 export async function findBackendPort(

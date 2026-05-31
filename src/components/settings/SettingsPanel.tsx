@@ -4,7 +4,7 @@ import { PetManagement } from '../pet-mgmt/PetManagement'
 import { MemoryViewer } from './MemoryViewer'
 import { GrowthViewer } from './GrowthViewer'
 
-type SettingsTab = 'llm' | 'voice' | 'pets' | 'memory' | 'growth' | 'about'
+type SettingsTab = 'llm' | 'pets' | 'memory' | 'growth' | 'about'
 
 interface SettingsPanelProps {
   onClose: () => void
@@ -16,7 +16,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ onClose }) => {
 
   const tabs: { id: SettingsTab; label: string; icon: string }[] = [
     { id: 'llm', label: 'AI 模型', icon: '🤖' },
-    { id: 'voice', label: '语音', icon: '🔊' },
     { id: 'pets', label: '宠物', icon: '🐾' },
     { id: 'memory', label: '记忆', icon: '🧠' },
     { id: 'growth', label: '成长', icon: '🌱' },
@@ -54,7 +53,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ onClose }) => {
         {/* Content */}
         <div className="settings-content">
           {activeTab === 'llm' && <LLMSettings settings={settings} />}
-          {activeTab === 'voice' && <VoiceSettings settings={settings} />}
           {activeTab === 'pets' && <PetSettings settings={settings} />}
           {activeTab === 'memory' && <MemorySettings settings={settings} />}
           {activeTab === 'growth' && <GrowthViewer />}
@@ -227,48 +225,6 @@ function LLMSettings({ settings }: { settings: ReturnType<typeof useSettingsStor
       <button className="save-btn" onClick={handleSave}>
         {saved ? '✅ 已保存' : '💾 保存配置'}
       </button>
-
-      <style>{sectionStyles}</style>
-    </div>
-  )
-}
-
-// ============ Voice Settings ============
-function VoiceSettings({ settings }: { settings: ReturnType<typeof useSettingsStore.getState> }) {
-  return (
-    <div className="settings-section">
-      <h3>🔊 语音设置</h3>
-      <p className="section-desc">配置宠物的语音输出（Phase 4 功能）。</p>
-
-      <div className="form-group">
-        <label>
-          <input
-            type="checkbox"
-            checked={settings.ttsEnabled}
-            onChange={(e) => settings.setSetting('ttsEnabled', e.target.checked)}
-          />
-          {' '}启用语音输出
-        </label>
-      </div>
-
-      <div className="form-group">
-        <label>TTS 语音</label>
-        <select
-          value={settings.ttsVoice}
-          onChange={(e) => settings.setSetting('ttsVoice', e.target.value)}
-          disabled={!settings.ttsEnabled}
-        >
-          <option value="zh-CN-XiaoxiaoNeural">晓晓 (女声)</option>
-          <option value="zh-CN-YunxiNeural">云希 (男声)</option>
-          <option value="zh-CN-YunjianNeural">云健 (男声)</option>
-          <option value="zh-CN-XiaoyiNeural">晓伊 (女声)</option>
-        </select>
-      </div>
-
-      <div className="coming-soon">
-        <span>🚧</span>
-        <p>语音功能将在 Phase 4 中实现</p>
-      </div>
 
       <style>{sectionStyles}</style>
     </div>

@@ -5,6 +5,7 @@ import path from 'path'
 import { app } from 'electron'
 import {
   BackendPortState,
+  classifyBackendHealth,
   findBackendPort,
 } from './backendPort'
 
@@ -24,10 +25,7 @@ function readHealthState(port: number): Promise<BackendPortState | null> {
       })
       res.on('end', () => {
         try {
-          const health = JSON.parse(body) as { service?: string }
-          resolve(res.statusCode === 200 && health.service === 'petpal'
-            ? 'petpal'
-            : 'occupied')
+          resolve(classifyBackendHealth(res.statusCode, JSON.parse(body)))
         } catch {
           resolve('occupied')
         }

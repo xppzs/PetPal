@@ -3,7 +3,7 @@ PetPal Full Feature Test Suite (v2)
 Tests all backend systems via API + WebSocket, plus lightweight module checks.
 
 Key design decisions:
-- API-based tests: memory, TTS, relationships tested via HTTP endpoints
+- API-based tests: memory and relationships tested via HTTP endpoints
 - Direct module tests: emotion_engine, personality_engine (lightweight, no model loading)
 - Heavy modules (MemoryManager, VectorStore, EmbeddingClient) tested via API stats
   to avoid loading a second BGE model in-process (causes OOM with backend running)
@@ -70,24 +70,24 @@ async def test_websocket_chat():
 
             responses = []
             deadline = time.time() + 20
-            got_speak = False
+            got_reply = False
             while time.time() < deadline:
                 try:
                     msg = await asyncio.wait_for(ws.recv(), timeout=5)
                     data = json.loads(msg)
                     responses.append(data)
-                    if data.get("type") == "pet_speak":
-                        got_speak = True
-                    if got_speak and data.get("type") == "emotion_update":
+                    if data.get("type") == "pet_reply":
+                        got_reply = True
+                    if got_reply and data.get("type") == "emotion_update":
                         break
                 except asyncio.TimeoutError:
                     break
 
-            pet_speaks = [r for r in responses if r.get("type") == "pet_speak"]
+            pet_replies = [r for r in responses if r.get("type") == "pet_reply"]
             emotion_updates = [r for r in responses if r.get("type") == "emotion_update"]
 
-            record("WS: Cat responds (pet_speak)", len(pet_speaks) > 0,
-                   pet_speaks[0].get("text", "")[:80] if pet_speaks else "no response")
+            record("WS: Cat responds (pet_reply)", len(pet_replies) > 0,
+                   pet_replies[0].get("text", "")[:80] if pet_replies else "no response")
             record("WS: Emotion update sent", len(emotion_updates) > 0,
                    f"got {len(emotion_updates)} update(s)")
 
@@ -98,19 +98,19 @@ async def test_websocket_chat():
                 "action": "pet"
             }))
 
-            action_speaks = []
+            action_replies = []
             try:
                 while True:
                     msg = await asyncio.wait_for(ws.recv(), timeout=5)
                     data = json.loads(msg)
-                    if data.get("type") == "pet_speak":
-                        action_speaks.append(data)
+                    if data.get("type") == "pet_reply":
+                        action_replies.append(data)
                         break
             except asyncio.TimeoutError:
                 pass
 
-            record("WS: user_action reaction", len(action_speaks) > 0,
-                   action_speaks[0].get("text", "")[:80] if action_speaks else "no reaction")
+            record("WS: user_action reaction", len(action_replies) > 0,
+                   action_replies[0].get("text", "")[:80] if action_replies else "no reaction")
 
             # --- Dog chat ---
             await ws.send(json.dumps({
@@ -119,20 +119,20 @@ async def test_websocket_chat():
                 "text": "麦麦！我回来了！"
             }))
 
-            dog_speaks = []
+            dog_replies = []
             deadline = time.time() + 20
             while time.time() < deadline:
                 try:
                     msg = await asyncio.wait_for(ws.recv(), timeout=5)
                     data = json.loads(msg)
-                    if data.get("type") == "pet_speak":
-                        dog_speaks.append(data)
+                    if data.get("type") == "pet_reply":
+                        dog_replies.append(data)
                         break
                 except asyncio.TimeoutError:
                     break
 
-            record("WS: Dog responds", len(dog_speaks) > 0,
-                   dog_speaks[0].get("text", "")[:80] if dog_speaks else "no response")
+            record("WS: Dog responds", len(dog_replies) > 0,
+                   dog_replies[0].get("text", "")[:80] if dog_replies else "no response")
 
     except Exception as e:
         record("WS: Chat test", False, str(e))
@@ -214,7 +214,7 @@ async def test_multi_turn_extraction():
                     try:
                         msg = await asyncio.wait_for(ws.recv(), timeout=5)
                         data = json.loads(msg)
-                        if data.get("type") == "pet_speak":
+                        if data.get("type") == "pet_reply":
                             if i == len(messages) - 1:
                                 got_last = True
                                 print(f"    Turn {i+1}: {data.get('text','')[:80]}", flush=True)
@@ -413,54 +413,7 @@ async def test_relationship_api():
         record("Relationship: Get all", False, str(e))
 
 
-# ===================== 8. TTS API =====================
-async def test_tts_api():
-    print("\n--- 8. TTS API ---")
-    try:
-        voices = api_get("/api/tts/voices")
-        voice_list = voices.get("voices", [])
-        record("TTS: List voices", len(voice_list) > 0, f"got {len(voice_list)} voices")
-        if voice_list:
-            record("TTS: Voice format", "Name" in voice_list[0] or "ShortName" in voice_list[0],
-                   f"first={voice_list[0].get('ShortName', voice_list[0].get('Name', '?'))}")
-    except Exception as e:
-        record("TTS: List voices", False, str(e))
-
-    # Test synthesis
-    try:
-        url = f"{BASE}/api/tts/synthesize?text=hello&voice_id=zh-CN-XiaoxiaoNeural"
-        req = urllib.request.Request(url, method="POST")
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            audio = resp.read()
-            content_type = resp.headers.get("content-type", "")
-        record("TTS: Synthesize", len(audio) > 100,
-               f"audio_bytes={len(audio)}, content_type={content_type}")
-    except Exception as e:
-        record("TTS: Synthesize", False, str(e))
-
-
-# ===================== 9. STT Module (Frontend) =====================
-async def test_stt_module():
-    print("\n--- 9. STT Module (Frontend) ---")
-    stt_mgr = "E:/桌面agent/src/services/sttManager.ts"
-    stt_btn = "E:/桌面agent/src/components/chat/STTButton.tsx"
-    record("STT: sttManager.ts exists", os.path.exists(stt_mgr))
-    record("STT: STTButton.tsx exists", os.path.exists(stt_btn))
-
-    # Verify TypeScript compiles (already checked via tsc --noEmit)
-    try:
-        result = subprocess.run(
-            ["npx", "tsc", "--noEmit"],
-            cwd="E:/桌面agent",
-            capture_output=True, text=True, timeout=60, shell=True
-        )
-        record("STT: TypeScript compiles", result.returncode == 0,
-               f"exit={result.returncode}")
-    except Exception as e:
-        record("STT: TypeScript compiles", False, str(e))
-
-
-# ===================== 10. Frontend Build =====================
+# ===================== 8. Frontend Build =====================
 async def test_frontend_build():
     print("\n--- 10. Frontend Build ---")
     try:
@@ -528,7 +481,6 @@ async def test_module_imports():
         ("memory.vector_store", "VectorStore"),
         ("llm.embedding_client", "EmbeddingClient"),
         ("memory.extraction_pipeline", "ExtractionPipeline"),
-        ("tts.tts_engine", "TTSEngine"),
     ]
 
     for mod_name, attr in heavy_modules:
@@ -556,7 +508,6 @@ async def main():
     await test_multi_turn_extraction()
     await test_orchestrator()
     await test_relationship_api()
-    await test_tts_api()
     await test_vector_via_api()
 
     # Phase 2: Lightweight module tests (no heavy model loading)
@@ -565,7 +516,6 @@ async def main():
     await test_module_imports()
 
     # Phase 3: Frontend tests
-    await test_stt_module()
     await test_frontend_build()
 
     # Summary

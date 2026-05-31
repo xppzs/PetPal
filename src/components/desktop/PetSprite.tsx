@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { PetState } from '../../types/pet'
 import { LineDogAvatar, LineDogVisualState } from './LineDogAvatar'
-import { createSafeSpeechPreview } from './speechPreview'
+import { createSafeReplyPreview } from './replyPreview'
 import {
   createPatrolBurst,
   createRestDuration,
@@ -52,7 +52,6 @@ function getFrameKey(
   state: PetState['agentState'],
   emotion: PetState['emotion'],
 ): LineDogVisualState {
-  if (state === 'interacting_user' || state === 'interacting_pet') return 'speak'
   if (state === 'thinking') return 'think'
   if (emotion.valence > 0.5 && emotion.arousal > 0.5) return 'happy'
   if (emotion.valence < -0.3) return 'sad'
@@ -87,7 +86,7 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
   const [phase, setPhase] = useState<PetMotionSnapshot['phase']>('resting')
   const [direction, setDirection] = useState<1 | -1>(1)
   const [isBlinking, setIsBlinking] = useState(false)
-  const [visibleSpeech, setVisibleSpeech] = useState<string | null>(null)
+  const [visibleReply, setVisibleReply] = useState<string | null>(null)
 
   const currentPosRef = useRef(initialPlacement.position)
   const edgePlacementRef = useRef(initialPlacement)
@@ -155,15 +154,15 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
   }, [publishSnapshot])
 
   useEffect(() => {
-    if (!pet.currentSpeech) {
-      setVisibleSpeech(null)
+    if (!pet.currentReply) {
+      setVisibleReply(null)
       return
     }
 
-    setVisibleSpeech(createSafeSpeechPreview(pet.currentSpeech))
-    const timer = setTimeout(() => setVisibleSpeech(null), 4000)
+    setVisibleReply(createSafeReplyPreview(pet.currentReply))
+    const timer = setTimeout(() => setVisibleReply(null), 4000)
     return () => clearTimeout(timer)
-  }, [pet.currentSpeech])
+  }, [pet.currentReply])
 
   useEffect(() => {
     let blinkEndTimer: ReturnType<typeof setTimeout> | null = null
@@ -432,7 +431,6 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
   }, [isDragging, publishSnapshot, setMotionPhase])
 
   let visualState: LineDogVisualState = getFrameKey(pet.agentState, pet.emotion)
-  if (visibleSpeech) visualState = 'speak'
   if (isBlinking && visualState === 'idle') visualState = 'blink'
 
   const motionVisualState: LineDogVisualState | null =
@@ -452,7 +450,6 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
     if (phase === 'dragged') return 'pet-dragging'
     if (phase === 'patrolling' || phase === 'returning' || phase === 'visiting_window') return 'pet-patrolling'
     if (phase === 'interacting') return 'pet-interacting'
-    if (pet.agentState === 'interacting_user' || pet.agentState === 'interacting_pet') return 'pet-speaking'
     if (pet.agentState === 'thinking') return 'pet-thinking'
     if (pet.emotion.valence > 0.5 && pet.emotion.arousal > 0.5) return 'pet-happy'
     if (pet.emotion.valence < -0.3) return 'pet-sad'
@@ -505,10 +502,10 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
 
       <PetExpressionOverlay overlay={expressionOverlay} />
 
-      {visibleSpeech && (
-        <div className="speech-bubble">
-          <div className="speech-text">{visibleSpeech}</div>
-          <div className="speech-tail" />
+      {visibleReply && (
+        <div className="reply-bubble">
+          <div className="reply-text">{visibleReply}</div>
+          <div className="reply-tail" />
         </div>
       )}
     </div>

@@ -9,7 +9,7 @@ const SENSITIVE_PATTERNS = [
   /\bsk-[a-z0-9_-]+/i,
 ]
 
-export function createSafeSpeechPreview(
+export function createSafeReplyPreview(
   text: string,
   maxLength = DEFAULT_PREVIEW_LENGTH,
 ): string | null {
@@ -19,6 +19,7 @@ export function createSafeSpeechPreview(
   if (!normalized || maxLength <= 0) return null
   if (SENSITIVE_PATTERNS.some((pattern) => pattern.test(normalized))) return null
   if (normalized.length <= maxLength) return normalized
+  if (maxLength <= 3) return '.'.repeat(maxLength)
 
-  return `${normalized.slice(0, maxLength - 1).trimEnd()}…`
+  return `${normalized.slice(0, maxLength - 3).trimEnd()}...`
 }

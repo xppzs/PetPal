@@ -22,13 +22,6 @@ export interface PetPersonality {
   dislikes: string[]
 }
 
-export interface PetVoice {
-  ttsProvider: string
-  voiceId: string
-  pitch: number
-  speed: number
-}
-
 export interface PetCharacter {
   petId: string
   name: string
@@ -36,7 +29,6 @@ export interface PetCharacter {
   personalityArchetype: string
   appearance: PetAppearance
   personality: PetPersonality
-  voice: PetVoice
   initialEmotion: Omit<EmotionState, 'primaryEmotion'>
 }
 
@@ -53,6 +45,6 @@ export interface PetState {
   animalType: string
   agentState: PetAgentState
   emotion: EmotionState
-  currentSpeech: string | null
+  currentReply: string | null
   position: { x: number; y: number }
 }

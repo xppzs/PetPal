@@ -6,10 +6,6 @@ interface SettingsState {
   dashscopeApiKey: string
   dashscopeModel: string
 
-  // TTS
-  ttsEnabled: boolean
-  ttsVoice: string
-
   // UI
   theme: 'light' | 'dark'
   chatPanelPosition: 'left' | 'right'
@@ -25,8 +21,6 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   llmProvider: 'dashscope',
   dashscopeApiKey: '',
   dashscopeModel: 'qwen-max',
-  ttsEnabled: false,
-  ttsVoice: 'zh-CN-XiaoxiaoNeural',
   theme: 'light',
   chatPanelPosition: 'right',
   showEmotions: true,
@@ -54,8 +48,6 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       llmProvider: state.llmProvider,
       dashscopeApiKey: state.dashscopeApiKey,
       dashscopeModel: state.dashscopeModel,
-      ttsEnabled: state.ttsEnabled,
-      ttsVoice: state.ttsVoice,
       theme: state.theme,
       chatPanelPosition: state.chatPanelPosition,
       showEmotions: state.showEmotions,

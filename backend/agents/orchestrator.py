@@ -166,7 +166,7 @@ class Orchestrator:
                 await asyncio.sleep(10)
 
     async def _run_proactive_loop(self):
-        """Periodically let idle pets speak when an internal drive is strong."""
+        """Periodically let idle pets reply when an internal drive is strong."""
         while self._running:
             try:
                 await asyncio.sleep(settings.PROACTIVE_CHECK_INTERVAL)
@@ -180,7 +180,7 @@ class Orchestrator:
                     if not response:
                         continue
                     await self.broadcast({
-                        "type": "pet_speak",
+                        "type": "pet_reply",
                         "petId": agent.pet_id,
                         "text": response.text,
                         "emotion": response.emotion,

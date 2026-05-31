@@ -21,8 +21,8 @@ export interface TriggerPetConvo {
 export type ClientMessage = UserMessage | UserAction | TriggerPetConvo
 
 // Server -> Client
-export interface PetSpeak {
-  type: 'pet_speak'
+export interface PetReply {
+  type: 'pet_reply'
   petId: string
   text: string
   emotion: string
@@ -71,7 +71,7 @@ export interface ServerError {
 }
 
 export type ServerMessage =
-  | PetSpeak
+  | PetReply
   | PetAction
   | EmotionUpdate
   | PetConversationStart

@@ -27,12 +27,6 @@
     "likes": ["散步", "玩球", "被摸头", "零食"],
     "dislikes": ["被独自留下", "打雷", "猫（但其实很好奇）"]
   },
-  "voice": {
-    "tts_provider": "edge_tts",
-    "voice_id": "zh-CN-YunxiNeural",
-    "pitch": 1.1,
-    "speed": 1.1
-  },
   "initial_emotion": {
     "valence": 0.7,
     "arousal": 0.6,

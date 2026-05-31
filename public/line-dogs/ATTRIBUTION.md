@@ -13,12 +13,10 @@ relevant rights holder.
 | Local file | Upstream file |
 | --- | --- |
 | `tuanzai/idle.gif` | `assets/gif/idle/idle_01.gif` |
-| `tuanzai/speak.gif` | `assets/gif/play/play_10.gif` |
 | `tuanzai/happy.gif` | `assets/gif/walk/walk_01.gif` |
 | `tuanzai/sad.gif` | `assets/gif/sad/sad_01.gif` |
 | `tuanzai/think.gif` | `assets/gif/work/work_01.gif` |
 | `maimai/idle.gif` | `assets/gif/bye/bye_01.gif` |
-| `maimai/speak.gif` | `assets/gif/greet/greet_04.gif` |
 | `maimai/happy.gif` | `assets/gif/play/play_17.gif` |
 | `maimai/sad.gif` | `assets/gif/dirty/dirty_01.gif` |
 | `maimai/think.gif` | `assets/gif/happy/happy_03.gif` |
