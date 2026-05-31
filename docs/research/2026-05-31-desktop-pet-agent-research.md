@@ -66,4 +66,7 @@ level and counters on demand. It now also borrows the active-window-edge idea in
 a deliberately smaller form: on Windows, resting pets occasionally visit the
 bottom edge of the current external window. PetPal reads rectangle coordinates
 only and explicitly excludes titles, process names, URLs, page text, and window
-history.
+history. The existing emotion model now also drives lightweight expression
+overlays: excited sparkles, sleepy `Zzz`, an anxious sweat drop, a compact angry
+mark, and a bored ellipsis. Existing GIF assets remain the primary visual
+identity.

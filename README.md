@@ -174,6 +174,15 @@ desktop-agent/
 
 MIT License
 
+## Ambient Expression Overlays
+
+The existing line-dog GIFs remain each pet's primary visual identity. PetPal
+adds small, pointer-transparent CSS/SVG accents for five moods: excited sparkles,
+sleepy `Zzz`, an anxious sweat drop, a compact angry mark, and a bored ellipsis.
+The accents stay subtle, disappear during direct manipulation and pet-to-pet
+interactions, and stop animating when the operating system requests reduced
+motion.
+
 ## Privacy-Safe Active Window Visits
 
 While resting, each line dog may occasionally visit the bottom edge of the

@@ -327,6 +327,33 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
         self.assertIn("windowVisitTargetRef.current = clampPosition", sprite)
         self.assertIn("publishSnapshot('visiting_window', nextPosition)", sprite)
 
+    def test_desktop_pets_render_decorative_expression_overlays(self):
+        sprite = (
+            ROOT / "src" / "components" / "desktop" / "PetSprite.tsx"
+        ).read_text(encoding="utf-8")
+        overlay_path = (
+            ROOT / "src" / "components" / "desktop" / "PetExpressionOverlay.tsx"
+        )
+
+        self.assertTrue(overlay_path.is_file())
+        overlay = overlay_path.read_text(encoding="utf-8")
+        self.assertIn("getPetExpressionOverlay", sprite)
+        self.assertIn("<PetExpressionOverlay overlay={expressionOverlay} />", sprite)
+        self.assertIn('aria-hidden="true"', overlay)
+        self.assertIn("pet-expression-overlay", overlay)
+
+    def test_expression_overlays_are_pointer_transparent_and_reduce_motion(self):
+        global_css = (ROOT / "src" / "styles" / "global.css").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn(".pet-expression-overlay", global_css)
+        self.assertIn("pointer-events: none", global_css)
+        for emotion in ("excited", "sleepy", "anxious", "angry", "bored"):
+            self.assertIn(f".pet-expression-{emotion}", global_css)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", global_css)
+        self.assertIn(".pet-expression-overlay { animation: none; }", global_css)
+
     def test_desktop_speech_uses_a_safe_preview(self):
         sprite = (
             ROOT / "src" / "components" / "desktop" / "PetSprite.tsx"

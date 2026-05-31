@@ -25,6 +25,8 @@ import {
   isWindowVisitProbeDue,
   shouldAttemptWindowVisit,
 } from './windowVisit'
+import { getPetExpressionOverlay } from './petExpression'
+import { PetExpressionOverlay } from './PetExpressionOverlay'
 
 interface PetSpriteProps {
   pet: PetState
@@ -461,6 +463,7 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
     : ''
   const avatarScale = getAvatarScale(edgePlacementRef.current.edge, direction)
   const isClimbing = phase === 'patrolling' && edgePlacementRef.current.edge !== 'bottom'
+  const expressionOverlay = getPetExpressionOverlay(pet.emotion.primaryEmotion, phase)
 
   return (
     <div
@@ -494,6 +497,8 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
           </div>
         </div>
       </div>
+
+      <PetExpressionOverlay overlay={expressionOverlay} />
 
       {visibleSpeech && (
         <div className="speech-bubble">

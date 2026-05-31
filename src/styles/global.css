@@ -87,6 +87,74 @@
   overflow: visible;
 }
 
+.pet-expression-overlay {
+  position: absolute;
+  top: -2px;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 38px;
+  color: #64748b;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  transform-origin: center;
+  z-index: 2;
+}
+
+.pet-expression-overlay svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pet-expression-excited {
+  color: #f6b72b;
+  animation: expressionSparkle 1.2s ease-in-out infinite;
+}
+
+.pet-expression-excited svg {
+  fill: currentColor;
+}
+
+.pet-expression-sleepy {
+  color: #8795b8;
+  animation: expressionFloat 2.4s ease-in-out infinite;
+}
+
+.pet-expression-anxious {
+  right: 2px;
+  color: #67b9e8;
+  animation: expressionDrop 1.5s ease-in-out infinite;
+}
+
+.pet-expression-anxious svg {
+  fill: currentColor;
+}
+
+.pet-expression-angry {
+  color: #e36b5d;
+  animation: expressionPulse 1s ease-in-out infinite;
+}
+
+.pet-expression-angry svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.pet-expression-bored {
+  color: #87919e;
+  font-size: 22px;
+  letter-spacing: 2px;
+  animation: expressionFloat 3s ease-in-out infinite;
+}
+
 .speech-bubble {
   position: absolute;
   bottom: 100%;
@@ -163,9 +231,33 @@
   50% { transform: translateY(-5px); }
 }
 
+@keyframes expressionSparkle {
+  0%, 100% { opacity: 0.75; transform: scale(0.92) rotate(-3deg); }
+  50% { opacity: 1; transform: scale(1.08) rotate(3deg); }
+}
+
+@keyframes expressionFloat {
+  0%, 100% { opacity: 0.75; transform: translateY(2px); }
+  50% { opacity: 1; transform: translateY(-4px); }
+}
+
+@keyframes expressionDrop {
+  0%, 100% { opacity: 0.7; transform: translateY(-2px) scale(0.92); }
+  50% { opacity: 1; transform: translateY(3px) scale(1); }
+}
+
+@keyframes expressionPulse {
+  0%, 100% { opacity: 0.8; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
 .pet-idle .pet-avatar { animation: idle 3s ease-in-out infinite; }
 .pet-speaking .pet-avatar { animation: speaking 0.5s ease-in-out infinite; }
 .pet-thinking .pet-avatar { animation: thinking 2.5s ease-in-out infinite; }
 .pet-happy .pet-avatar { animation: happy 1s ease-in-out infinite; }
 .pet-sad .pet-avatar { animation: sad 3s ease-in-out infinite; }
 .pet-climbing .pet-avatar { animation: climbing 0.7s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-expression-overlay { animation: none; }
+}
