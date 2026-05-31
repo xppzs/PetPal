@@ -1,4 +1,5 @@
 import { BrowserWindow, ipcMain } from 'electron'
+import { getActiveWindowBounds } from './activeWindow'
 
 export function registerIpcHandlers() {
   // Window controls
@@ -32,4 +33,7 @@ export function registerIpcHandlers() {
     const win = BrowserWindow.fromWebContents(event.sender)
     return win?.getBounds()
   })
+
+  // Privacy-safe desktop awareness: rectangle only.
+  ipcMain.handle('desktop:getActiveWindowBounds', () => getActiveWindowBounds())
 }

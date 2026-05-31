@@ -4,6 +4,7 @@ export type MotionPhase =
   | 'patrolling'
   | 'dragged'
   | 'returning'
+  | 'visiting_window'
   | 'interacting'
 
 export interface Position {

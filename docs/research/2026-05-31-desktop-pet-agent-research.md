@@ -62,5 +62,8 @@ explores active-window edge awareness, and Buddy persists companion progression.
 PetPal first adopted a dedicated line-dog animation manifest with startup
 preloading. It now also has a local SQLite growth profile for each pet: chat,
 click, feed, and play interactions award XP while Settings exposes the resulting
-level and counters on demand. Window awareness remains a future addition until
-its privacy and product behavior are specified.
+level and counters on demand. It now also borrows the active-window-edge idea in
+a deliberately smaller form: on Windows, resting pets occasionally visit the
+bottom edge of the current external window. PetPal reads rectangle coordinates
+only and explicitly excludes titles, process names, URLs, page text, and window
+history.

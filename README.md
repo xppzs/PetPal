@@ -174,6 +174,23 @@ desktop-agent/
 
 MIT License
 
+## Privacy-Safe Active Window Visits
+
+While resting, each line dog may occasionally visit the bottom edge of the
+current external window before returning to the normal screen perimeter. This
+ambient behavior is intentionally low-frequency and Windows-only.
+
+PetPal reads only the active window rectangle:
+
+```text
+{ x, y, width, height }
+```
+
+PetPal does not read, transmit, log, or persist window titles, process names,
+document names, URLs, page text, or window history. The foreground PID is used
+inside the Electron main process only to ignore PetPal's own window and never
+crosses the renderer IPC boundary.
+
 ## Persistent Pet Growth
 
 PetPal keeps a local SQLite growth profile for each line dog. Growth is visible

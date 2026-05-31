@@ -252,10 +252,10 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
             ROOT / "src" / "components" / "desktop" / "PetSprite.tsx"
         ).read_text(encoding="utf-8")
 
-        self.assertIn(
-            "if (phase !== 'patrolling' && phase !== 'returning') return",
-            sprite,
-        )
+        self.assertIn("phase !== 'patrolling'", sprite)
+        self.assertIn("&& phase !== 'returning'", sprite)
+        self.assertIn("&& phase !== 'visiting_window'", sprite)
+        self.assertNotIn("phase === 'resting'\n        ||", sprite)
 
     def test_resting_pets_do_not_keep_a_speaking_interval_alive(self):
         sprite = (
@@ -279,6 +279,53 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
 
         self.assertIn("showErrorBox", main)
         self.assertIn(".catch((error", main)
+
+    def test_active_window_bridge_exposes_rectangle_only_bounds(self):
+        ipc = (ROOT / "electron" / "ipc.ts").read_text(encoding="utf-8")
+        preload = (ROOT / "electron" / "preload.ts").read_text(encoding="utf-8")
+        active_window = (
+            ROOT / "electron" / "activeWindow.ts"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("desktop:getActiveWindowBounds", ipc)
+        self.assertIn("getActiveWindowBounds", preload)
+        self.assertIn("Promise<Electron.Rectangle | null>", preload)
+        self.assertNotIn("GetWindowText", active_window)
+        self.assertNotIn("ProcessName", active_window)
+
+    def test_resting_pets_can_temporarily_visit_the_active_window_bottom_edge(self):
+        motion = (
+            ROOT / "src" / "components" / "desktop" / "petMotion.ts"
+        ).read_text(encoding="utf-8")
+        sprite = (
+            ROOT / "src" / "components" / "desktop" / "PetSprite.tsx"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("| 'visiting_window'", motion)
+        self.assertIn("getActiveWindowBounds", sprite)
+        self.assertIn("shouldAttemptWindowVisit", sprite)
+        self.assertIn("createWindowVisitTarget", sprite)
+        self.assertIn("WINDOW_VISIT_PROBE_INTERVAL_MS", sprite)
+        self.assertIn("setMotionPhase('visiting_window')", sprite)
+        self.assertIn("setMotionPhase('returning')", sprite)
+
+    def test_active_window_visit_ignores_late_ipc_results_after_cleanup(self):
+        sprite = (
+            ROOT / "src" / "components" / "desktop" / "PetSprite.tsx"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("let visitProbeActive = true", sprite)
+        self.assertIn("if (!visitProbeActive", sprite)
+        self.assertIn("visitProbeActive = false", sprite)
+
+    def test_resize_keeps_active_window_visit_off_the_perimeter(self):
+        sprite = (
+            ROOT / "src" / "components" / "desktop" / "PetSprite.tsx"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("if (phaseRef.current === 'visiting_window')", sprite)
+        self.assertIn("windowVisitTargetRef.current = clampPosition", sprite)
+        self.assertIn("publishSnapshot('visiting_window', nextPosition)", sprite)
 
     def test_desktop_speech_uses_a_safe_preview(self):
         sprite = (

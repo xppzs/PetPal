@@ -19,6 +19,12 @@ import {
   placementAtDistance,
   Position,
 } from './petMotion'
+import {
+  createWindowVisitDuration,
+  createWindowVisitTarget,
+  isWindowVisitProbeDue,
+  shouldAttemptWindowVisit,
+} from './windowVisit'
 
 interface PetSpriteProps {
   pet: PetState
@@ -32,6 +38,8 @@ interface PetSpriteProps {
 const RETURN_SPEED = 240
 const RELEASE_PAUSE_MS = 650
 const DRAG_THRESHOLD = 3
+const WINDOW_VISIT_PROBE_INTERVAL_MS = 15000
+const WINDOW_VISIT_SPEED = 180
 
 function getViewport() {
   return { width: window.innerWidth, height: window.innerHeight }
@@ -88,6 +96,9 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
   const lastFrameRef = useRef<number | null>(null)
   const returnReadyAtRef = useRef(0)
   const returnTargetRef = useRef(initialPlacement)
+  const windowVisitTargetRef = useRef<Position | null>(null)
+  const windowVisitUntilRef = useRef(0)
+  const nextWindowVisitProbeAtRef = useRef(0)
   const dragOffsetRef = useRef({ x: 0, y: 0 })
   const dragStartRef = useRef({ x: 0, y: 0 })
   const draggedRef = useRef(false)
@@ -179,6 +190,39 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
   }, [interactionToken, phase, startPatrolling])
 
   useEffect(() => {
+    if (phase !== 'resting' || interactionToken) return
+    let visitProbeActive = true
+
+    const tryWindowVisit = async () => {
+      const now = performance.now()
+      if (
+        phaseRef.current !== 'resting'
+        || !isWindowVisitProbeDue(now, nextWindowVisitProbeAtRef.current)
+        || !shouldAttemptWindowVisit()
+        || !window.electronAPI?.getActiveWindowBounds
+      ) {
+        return
+      }
+      nextWindowVisitProbeAtRef.current = now + WINDOW_VISIT_PROBE_INTERVAL_MS
+
+      const activeWindowBounds = await window.electronAPI.getActiveWindowBounds()
+      if (!visitProbeActive || phaseRef.current !== 'resting' || !activeWindowBounds) return
+
+      const visitTarget = createWindowVisitTarget(activeWindowBounds, getViewport())
+      if (!visitTarget) return
+
+      windowVisitTargetRef.current = visitTarget
+      windowVisitUntilRef.current = 0
+      setMotionPhase('visiting_window')
+    }
+
+    void tryWindowVisit()
+    return () => {
+      visitProbeActive = false
+    }
+  }, [interactionToken, phase, setMotionPhase])
+
+  useEffect(() => {
     if (isDragging) return
     if (interactionToken) {
       setMotionPhase('interacting')
@@ -188,7 +232,11 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
   }, [interactionToken, isDragging, setMotionPhase])
 
   useEffect(() => {
-    if (phase !== 'patrolling' && phase !== 'returning') return
+    if (
+      phase !== 'patrolling'
+      && phase !== 'returning'
+      && phase !== 'visiting_window'
+    ) return
     let frameId = 0
 
     const frame = (now: number) => {
@@ -214,6 +262,32 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
           setDirection(advance.direction)
         }
         applyEdgePlacement(placementAtDistance(perimeterDistanceRef.current, viewport))
+      } else if (phaseRef.current === 'visiting_window') {
+        const target = windowVisitTargetRef.current
+        if (!target) {
+          setMotionPhase('resting')
+          return
+        }
+
+        const from = currentPosRef.current
+        const remaining = Math.hypot(target.x - from.x, target.y - from.y)
+        const step = WINDOW_VISIT_SPEED * deltaSeconds
+        if (remaining > step) {
+          const nextPosition = lerpPosition(from, target, step / remaining)
+          currentPosRef.current = nextPosition
+          setCurrentPos(nextPosition)
+          publishSnapshot('visiting_window', nextPosition)
+        } else if (windowVisitUntilRef.current === 0) {
+          currentPosRef.current = target
+          setCurrentPos(target)
+          windowVisitUntilRef.current = now + createWindowVisitDuration()
+          publishSnapshot('visiting_window', target)
+        } else if (now >= windowVisitUntilRef.current) {
+          returnTargetRef.current = nearestPerimeterPoint(target, getViewport())
+          returnReadyAtRef.current = now
+          windowVisitTargetRef.current = null
+          setMotionPhase('returning')
+        }
       } else if (
         phaseRef.current === 'returning'
         && now >= returnReadyAtRef.current
@@ -240,6 +314,7 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
       if (
         phaseRef.current === 'patrolling'
         || phaseRef.current === 'returning'
+        || phaseRef.current === 'visiting_window'
       ) {
         frameId = requestAnimationFrame(frame)
       }
@@ -268,6 +343,17 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
 
       if (phaseRef.current === 'returning') {
         returnTargetRef.current = nearestPerimeterPoint(currentPosRef.current, viewport)
+        return
+      }
+
+      if (phaseRef.current === 'visiting_window') {
+        const nextPosition = clampPosition(currentPosRef.current, viewport)
+        currentPosRef.current = nextPosition
+        setCurrentPos(nextPosition)
+        if (windowVisitTargetRef.current) {
+          windowVisitTargetRef.current = clampPosition(windowVisitTargetRef.current, viewport)
+        }
+        publishSnapshot('visiting_window', nextPosition)
         return
       }
 
@@ -361,7 +447,7 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
 
   const getAnimClass = () => {
     if (phase === 'dragged') return 'pet-dragging'
-    if (phase === 'patrolling' || phase === 'returning') return 'pet-patrolling'
+    if (phase === 'patrolling' || phase === 'returning' || phase === 'visiting_window') return 'pet-patrolling'
     if (phase === 'interacting') return 'pet-interacting'
     if (pet.agentState === 'interacting_user' || pet.agentState === 'interacting_pet') return 'pet-speaking'
     if (pet.agentState === 'thinking') return 'pet-thinking'
