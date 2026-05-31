@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  getLineDogDefaultFacing,
   getLineDogAnimationAssets,
   lineDogAnimations,
   preloadLineDogAnimations,
@@ -36,4 +37,10 @@ test('animation preloading requests each shared asset only once', () => {
     getLineDogAnimationAssets(),
   )
   assert.equal(new Set(requested.map((image) => image.src)).size, requested.length)
+})
+
+test('uses each line dog sprite sheet default horizontal facing', () => {
+  assert.equal(getLineDogDefaultFacing('cat_tsundere_01'), 'right')
+  assert.equal(getLineDogDefaultFacing('dog_enthusiastic_01'), 'left')
+  assert.equal(getLineDogDefaultFacing('dog_enthusiastic_copy'), 'left')
 })

@@ -1,4 +1,5 @@
 export type LineDogPetName = 'tuanzai' | 'maimai'
+export type LineDogDefaultFacing = 'left' | 'right'
 export type LineDogAnimationState =
   | 'idle'
   | 'patrol'
@@ -12,6 +13,14 @@ export type LineDogAnimationState =
 
 interface PreloadImage {
   src: string
+}
+
+export function getLineDogPetName(petId: string): LineDogPetName {
+  return petId.startsWith('dog_enthusiastic_') ? 'maimai' : 'tuanzai'
+}
+
+export function getLineDogDefaultFacing(petId: string): LineDogDefaultFacing {
+  return getLineDogPetName(petId) === 'maimai' ? 'left' : 'right'
 }
 
 export const lineDogAnimations: Record<

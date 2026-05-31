@@ -23,14 +23,11 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
 
     def test_enthusiastic_copies_use_maimai_prefix_classifier(self):
         self.assertIn(
-            "const isMaimai = petId.startsWith('dog_enthusiastic_')",
-            self.avatar,
+            "return petId.startsWith('dog_enthusiastic_') ? 'maimai' : 'tuanzai'",
+            self.animation_manifest,
         )
         self.assertNotIn("petId === 'dog_enthusiastic_01'", self.avatar)
-        self.assertIn(
-            "const pet: LineDogPetName = isMaimai ? 'maimai' : 'tuanzai'",
-            self.avatar,
-        )
+        self.assertIn("const pet = getLineDogPetName(petId)", self.avatar)
 
     def test_line_dog_gif_assets_exist_for_both_pets(self):
         for pet in ("tuanzai", "maimai"):
@@ -86,6 +83,14 @@ class FrontendLineDogRegressionTests(unittest.TestCase):
         self.assertIn("createPatrolBurst", sprite)
         self.assertIn("createRestDuration", sprite)
         self.assertNotIn("const PATROL_SPEED =", sprite)
+
+    def test_pet_sprite_uses_each_line_dog_sprite_sheet_default_facing(self):
+        sprite = (
+            ROOT / "src" / "components" / "desktop" / "PetSprite.tsx"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("getLineDogDefaultFacing", sprite)
+        self.assertIn("getLineDogDefaultFacing(pet.petId)", sprite)
 
     def test_desktop_ui_only_shows_pets_until_the_user_requests_controls(self):
         sprite = (

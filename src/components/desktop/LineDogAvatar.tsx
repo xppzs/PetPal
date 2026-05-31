@@ -1,7 +1,7 @@
 import {
+  getLineDogPetName,
   lineDogAnimations,
   LineDogAnimationState,
-  LineDogPetName,
 } from './lineDogAnimations'
 
 export type LineDogVisualState =
@@ -22,12 +22,11 @@ interface LineDogAvatarProps {
 }
 
 export function LineDogAvatar({ petId, visualState }: LineDogAvatarProps) {
-  const isMaimai = petId.startsWith('dog_enthusiastic_')
-  const pet: LineDogPetName = isMaimai ? 'maimai' : 'tuanzai'
+  const pet = getLineDogPetName(petId)
   const animationState: LineDogAnimationState = visualState === 'blink'
     ? 'idle'
     : visualState
-  const petName = isMaimai ? '\u9ea6\u9ea6' : '\u56e2\u5b50'
+  const petName = pet === 'maimai' ? '\u9ea6\u9ea6' : '\u56e2\u5b50'
 
   return (
     <img

@@ -27,6 +27,7 @@ import {
 } from './windowVisit'
 import { getPetExpressionOverlay } from './petExpression'
 import { PetExpressionOverlay } from './PetExpressionOverlay'
+import { getLineDogDefaultFacing } from './lineDogAnimations'
 
 interface PetSpriteProps {
   pet: PetState
@@ -461,7 +462,11 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
   const interactionClass = interactionRole === 'hidden'
     ? 'pet-interaction-hidden'
     : ''
-  const avatarScale = getAvatarScale(edgePlacementRef.current.edge, direction)
+  const avatarScale = getAvatarScale(
+    edgePlacementRef.current.edge,
+    direction,
+    getLineDogDefaultFacing(pet.petId),
+  )
   const isClimbing = phase === 'patrolling' && edgePlacementRef.current.edge !== 'bottom'
   const expressionOverlay = getPetExpressionOverlay(pet.emotion.primaryEmotion, phase)
 

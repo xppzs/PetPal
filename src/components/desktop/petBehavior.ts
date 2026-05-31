@@ -1,4 +1,5 @@
 import type { Edge, Position } from './petMotion'
+import type { LineDogDefaultFacing } from './lineDogAnimations'
 
 export interface PatrolBurst {
   direction: 1 | -1
@@ -34,15 +35,20 @@ export function hasExceededDragThreshold(
   return Math.hypot(current.x - start.x, current.y - start.y) > threshold
 }
 
-export function getAvatarScale(edge: Edge, direction: 1 | -1) {
+export function getAvatarScale(
+  edge: Edge,
+  direction: 1 | -1,
+  defaultFacing: LineDogDefaultFacing = 'right',
+) {
+  const facingScale = defaultFacing === 'left' ? -1 : 1
   if (edge === 'left') {
-    return { x: 1, y: direction === 1 ? -1 : 1 }
+    return { x: facingScale, y: direction === 1 ? -1 : 1 }
   }
   if (edge === 'right') {
-    return { x: -1, y: direction === -1 ? -1 : 1 }
+    return { x: -facingScale, y: direction === -1 ? -1 : 1 }
   }
   return {
-    x: direction === -1 ? -1 : 1,
+    x: (direction === -1 ? -1 : 1) * facingScale,
     y: 1,
   }
 }

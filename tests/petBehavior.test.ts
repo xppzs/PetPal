@@ -37,11 +37,23 @@ test('mirrors a bottom-edge avatar only while moving left', () => {
   assert.deepEqual(getAvatarScale('bottom', -1), { x: -1, y: 1 })
 })
 
+test('mirrors a left-facing bottom-edge avatar only while moving right', () => {
+  assert.deepEqual(getAvatarScale('bottom', 1, 'left'), { x: -1, y: 1 })
+  assert.deepEqual(getAvatarScale('bottom', -1, 'left'), { x: 1, y: 1 })
+})
+
 test('mirrors a climbing avatar vertically only while descending', () => {
   assert.deepEqual(getAvatarScale('left', -1), { x: 1, y: 1 })
   assert.deepEqual(getAvatarScale('left', 1), { x: 1, y: -1 })
   assert.deepEqual(getAvatarScale('right', 1), { x: -1, y: 1 })
   assert.deepEqual(getAvatarScale('right', -1), { x: -1, y: -1 })
+})
+
+test('keeps a left-facing climbing avatar aligned to its screen edge', () => {
+  assert.deepEqual(getAvatarScale('left', -1, 'left'), { x: -1, y: 1 })
+  assert.deepEqual(getAvatarScale('left', 1, 'left'), { x: -1, y: -1 })
+  assert.deepEqual(getAvatarScale('right', 1, 'left'), { x: 1, y: 1 })
+  assert.deepEqual(getAvatarScale('right', -1, 'left'), { x: 1, y: -1 })
 })
 
 test('starts a drag only after the pointer crosses the movement threshold', () => {
