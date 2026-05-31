@@ -1,0 +1,43 @@
+{
+  "pet_id": "dog_enthusiastic_01",
+  "name": "麦麦",
+  "animal_type": "dog",
+  "personality_archetype": "enthusiastic",
+  "appearance": {
+    "primary_color": "#E7D2AA",
+    "secondary_color": "#F47F78",
+    "accessories": ["red_collar"],
+    "size": "medium",
+    "emoji": "🐶"
+  },
+  "personality": {
+    "traits": {
+      "openness": 0.7,
+      "conscientiousness": 0.4,
+      "extraversion": 0.9,
+      "agreeableness": 0.8,
+      "neuroticism": 0.3
+    },
+    "values": ["忠诚", "友谊", "快乐"],
+    "quirks": [
+      "见到主人就疯狂摇尾巴",
+      "喜欢叼东西给主人",
+      "对所有人都很友善"
+    ],
+    "likes": ["散步", "玩球", "被摸头", "零食"],
+    "dislikes": ["被独自留下", "打雷", "猫（但其实很好奇）"]
+  },
+  "voice": {
+    "tts_provider": "edge_tts",
+    "voice_id": "zh-CN-YunxiNeural",
+    "pitch": 1.1,
+    "speed": 1.1
+  },
+  "initial_emotion": {
+    "valence": 0.7,
+    "arousal": 0.6,
+    "dominance": 0.4,
+    "trust": 0.8,
+    "energy": 0.7
+  }
+}

@@ -1,0 +1,171 @@
+/* Global styles - transparent background for desktop overlay */
+:root {
+  --primary: #6366f1;
+  --primary-light: #818cf8;
+  --bg-panel: rgba(255, 255, 255, 0.95);
+  --bg-chat: rgba(249, 250, 251, 0.95);
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --border: rgba(229, 231, 235, 0.8);
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+.app-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: transparent;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* Shared pet sprite styles: injected once instead of once per animated pet. */
+.pet-sprite {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: grab;
+  user-select: none;
+  pointer-events: auto;
+  transition: transform 0.2s ease;
+  z-index: 10;
+}
+
+.pet-sprite:hover {
+  transform: scale(1.05);
+}
+
+.pet-dragging {
+  cursor: grabbing;
+  z-index: 100;
+  transition: none;
+}
+
+.pet-avatar-orientation {
+  transition: transform 0.25s ease;
+  transform-origin: center;
+}
+
+.pet-interaction-hidden .pet-avatar-orientation {
+  visibility: hidden;
+}
+
+.pet-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.5s ease;
+}
+
+.pet-avatar-facing {
+  transition: transform 0.2s ease;
+}
+
+.line-dog-avatar {
+  display: block;
+  width: 140px;
+  height: 140px;
+  overflow: visible;
+}
+
+.speech-bubble {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 12px;
+  background: white;
+  border-radius: 12px;
+  padding: 10px 14px;
+  max-width: 220px;
+  min-width: 60px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  animation: bubbleIn 0.3s ease;
+  pointer-events: none;
+}
+
+.speech-text {
+  font-size: 14px;
+  color: #1f2937;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.speech-tail {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid white;
+}
+
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.9); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes speaking {
+  0%, 100% { transform: scale(1) translateY(0); }
+  25% { transform: scale(1.04) translateY(-2px); }
+  75% { transform: scale(0.97) translateY(1px); }
+}
+
+@keyframes thinking {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  20% { transform: rotate(-4deg) translateY(-2px); }
+  40% { transform: rotate(2deg) translateY(0); }
+  60% { transform: rotate(-2deg) translateY(-1px); }
+  80% { transform: rotate(3deg) translateY(0); }
+}
+
+@keyframes happy {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-10px) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(0deg); }
+  75% { transform: translateY(-10px) rotate(3deg); }
+}
+
+@keyframes sad {
+  0%, 100% { transform: translateY(2px); }
+  50% { transform: translateY(6px); }
+}
+
+@keyframes climbing {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.pet-idle .pet-avatar { animation: idle 3s ease-in-out infinite; }
+.pet-speaking .pet-avatar { animation: speaking 0.5s ease-in-out infinite; }
+.pet-thinking .pet-avatar { animation: thinking 2.5s ease-in-out infinite; }
+.pet-happy .pet-avatar { animation: happy 1s ease-in-out infinite; }
+.pet-sad .pet-avatar { animation: sad 3s ease-in-out infinite; }
+.pet-climbing .pet-avatar { animation: climbing 0.7s ease-in-out infinite; }

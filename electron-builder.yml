@@ -1,0 +1,63 @@
+appId: com.petpal.app
+productName: PetPal
+copyright: Copyright © 2024 PetPal
+
+directories:
+  buildResources: build
+  output: dist
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - backend/**/*
+  - assets/**/*
+
+extraResources:
+  - from: backend/
+    to: backend/
+    filter:
+      - "**/*"
+      - "!**/__pycache__/**"
+      - "!**/*.pyc"
+      - "!.venv/**"
+      - "!venv/**"
+      - "!data/memory.db"
+      - "!test_*.py"
+
+asar: true
+
+win:
+  target:
+    - nsis
+  icon: build/icon.ico
+  artifactName: PetPal-Setup-${version}.${ext}
+
+mac:
+  target:
+    - dmg
+  icon: build/icon.icns
+  artifactName: PetPal-${version}.${ext}
+
+linux:
+  target:
+    - AppImage
+    - deb
+  icon: build/icon.png
+  artifactName: PetPal-${version}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: PetPal
+
+dmg:
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
